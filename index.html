@@ -13,6 +13,8 @@
       --accent: #0d9488;
       --cnn-red: #cc0000;
       --cnn-red-bg: #fef2f2;
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -81,12 +83,13 @@
       white-space: nowrap;
     }
 
+    /* 5 Navigation Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
       background: #ffffff;
-      padding: 6px;
+      padding: 5px;
       border-radius: 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       margin-bottom: 12px;
@@ -99,15 +102,16 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 9px 4px;
+      padding: 8px 2px;
       border-radius: 10px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -117,7 +121,7 @@
     }
 
     .tab-badge {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       opacity: 0.9;
     }
 
@@ -493,6 +497,110 @@
       margin-bottom: 9px;
     }
 
+    /* Roleplay Dialogue Styles */
+    .chat-bubble-teacher {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .chat-bubble-user {
+      background: #ecfdf5;
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px 16px 4px 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      margin-left: 18px;
+    }
+
+    .role-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reply-choice-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+
+    .reply-level {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-bottom: 4px;
+    }
+
+    .reply-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .choose-reply-btn {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mic-btn {
+      border: 1.5px solid var(--purple);
+      background: var(--purple-bg);
+      color: var(--purple);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mic-btn.recording {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .gemini-live-box {
+      background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+      border: 1.5px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-top: 12px;
+    }
+
+    .prompt-quote {
+      background: #ffffff;
+      border: 1px dashed #a78bfa;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      color: #1e293b;
+      margin: 8px 0;
+      line-height: 1.55;
+    }
+
+    /* Quiz */
     .quiz-progress {
       display: flex;
       justify-content: space-between;
@@ -599,7 +707,7 @@
       <div class="header-top">
         <div>
           <h1>成人英文進階學習中心</h1>
-          <div class="header-sub">10日詞根新聞 × 簡易國際報導 × 10題測驗</div>
+          <div class="header-sub">10日詞根 × 國際新聞 × 情境對話 × 10題測驗</div>
         </div>
         <div class="day-pill" id="headerDayBadge">Day 1 / 10</div>
       </div>
@@ -607,28 +715,33 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="roots" onclick="switchTab('roots')">
-        <span>🌳 今日詞根</span>
+        <span>🌳 詞根</span>
         <span class="tab-badge" id="tabDayHint">Day 1</span>
       </button>
       <button class="tab-btn" data-tab="news" onclick="switchTab('news')">
-        <span>📰 今日新聞</span>
+        <span>📰 新聞</span>
         <span class="tab-badge">4則國際</span>
       </button>
+      <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">
+        <span>🗣️ 對話</span>
+        <span class="tab-badge">情境演練</span>
+      </button>
       <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
-        <span>🎯 10題測驗</span>
-        <span class="tab-badge">詞根＋新聞</span>
+        <span>🎯 測驗</span>
+        <span class="tab-badge">10題</span>
       </button>
       <button class="tab-btn" data-tab="vocab" onclick="switchTab('vocab')">
-        <span>📓 生字本</span>
+        <span>📓 生字</span>
         <span class="tab-badge" id="vocabCountBadge">0 字</span>
       </button>
     </div>
 
+    <!-- TAB 1: ROOTS -->
     <div id="tab-roots">
       <div class="card">
         <div class="controls-row">
           <div>
-            <label for="daySelect" style="font-size:0.84rem;font-weight:700;color:#475569;">選擇學習進度：</label>
+            <label for="daySelect" style="font-size:0.84rem;font-weight:700;color:#475569;">學習進度：</label>
             <select id="daySelect" onchange="changeDay(this.value)"></select>
           </div>
           <span style="font-size:0.78rem;color:#0d9488;font-weight:700;">✔ 全單字 ≤ 10 字母</span>
@@ -638,6 +751,7 @@
       <div id="rootWordsList"></div>
     </div>
 
+    <!-- TAB 2: NEWS -->
     <div id="tab-news" class="hidden">
       <div class="card">
         <div class="controls-row">
@@ -657,10 +771,41 @@
       <div id="newsContentArea"></div>
     </div>
 
+    <!-- TAB 3: ROLEPLAY DIALOGUE -->
+    <div id="tab-chat" class="hidden">
+      <div class="card">
+        <div class="section-title">
+          <span>🗣️ 實境英語對話模擬器</span>
+          <button class="toggle-zh-btn" onclick="resetRoleplay()">🔄 重新開始本情境</button>
+        </div>
+        <div class="muted-note">由外籍老師先開口提問，你可以點擊聽發音、用麥克風跟讀練習，或點選回答推進對話。</div>
+        <select id="scenarioSelect" onchange="changeScenario(this.value)" style="width:100%;margin-bottom:8px;"></select>
+      </div>
+
+      <div id="roleplayArea"></div>
+
+      <!-- Gemini Live Companion Card -->
+      <div class="gemini-live-box">
+        <div style="font-size:0.95rem;font-weight:800;color:#5b21b6;">
+          🎙️ 想不照劇本、像真人一樣自由聊天？
+        </div>
+        <div style="font-size:0.82rem;color:#4c1d95;margin-top:4px;">
+          點擊下方按鈕複製專屬家教指令，再到 Gemini App 右下角開啟 <b>Live 語音波形按鈕</b>貼上或唸出來，就能免費與 AI 外師即時自由對話：
+        </div>
+        <div class="prompt-quote" id="geminiLivePromptText">你現在是一位親切耐心的英文口說家教。請用簡單生活化的英文跟我進行「出國旅遊與日常對話」模擬練習，每次只講 1 到 2 句短句並等我回答。我講完後，請先用中文溫柔糾正我的文法或提供更道地的說法，唸一遍給我聽，再繼續下一輪對話。</div>
+        <button class="primary-action-btn" style="background:#6d28d9;" onclick="copyGeminiLivePrompt()">
+          📋 一鍵複製 Gemini Live 真人對話指令
+        </button>
+        <div id="copyFeedback" style="font-size:0.8rem;color:#15803d;font-weight:700;margin-top:6px;text-align:center;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: QUIZ -->
     <div id="tab-quiz" class="hidden">
       <div class="card" id="quizContainer"></div>
     </div>
 
+    <!-- TAB 5: VOCAB -->
     <div id="tab-vocab" class="hidden">
       <div class="card">
         <div class="section-title">
@@ -677,6 +822,9 @@
   </div>
 
   <script>
+    // ==========================================
+    // 1. 10-DAY ROOT CURRICULUM (<= 10 letters)
+    // ==========================================
     const CURRICULUM = [
       {
         day: 1,
@@ -790,6 +938,9 @@
       }
     ];
 
+    // ==========================================
+    // 2. 4 INTERNATIONAL NEWS ARTICLES
+    // ==========================================
     const NEWS_ARTICLES = [
       {
         id: "industry",
@@ -861,6 +1012,134 @@
       }
     ];
 
+    // ==========================================
+    // 3. INTERACTIVE ROLEPLAY SCENARIOS
+    // ==========================================
+    const ROLEPLAY_SCENARIOS = [
+      {
+        title: "✈️ 1. 機場報到與托運行李（出國出發）",
+        turns: [
+          {
+            speaker: "地勤人員",
+            teacherEn: "Good morning! Where are you flying today?",
+            teacherZh: "早安！請問你們今天要飛往哪裡？",
+            replies: [
+              { level: "簡潔實用", en: "Hi! We are flying to Tokyo today.", zh: "嗨！我們今天要飛往東京。" },
+              { level: "親子同行", en: "Good morning! Three of us are flying to Singapore.", zh: "早安！我們一家三口要飛往新加坡。" }
+            ]
+          },
+          {
+            speaker: "地勤人員",
+            teacherEn: "May I see your passports and how many bags will you check?",
+            teacherZh: "請給我你們的護照，請問有幾件行李要托運？",
+            replies: [
+              { level: "兩件行李", en: "Here are our passports. We have two bags to check.", zh: "這是我們的護照。我們有兩件行李要托運。" },
+              { level: "隨身加托運", en: "Here you go. Just one large suitcase and one stroller.", zh: "給您。只有一個大行李箱和一台推車。" }
+            ]
+          },
+          {
+            speaker: "地勤人員",
+            teacherEn: "All set! Your boarding gate is B5. Have a safe flight!",
+            teacherZh: "都辦好了！你們的登機門在 B5。祝你們旅途平安！",
+            replies: [
+              { level: "禮貌道謝", en: "Thank you so much for your help!", zh: "非常感謝你的幫忙！" },
+              { level: "確認時間", en: "Thanks! What time does boarding begin?", zh: "謝謝！請問幾點開始登機？" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "🍽️ 2. 國外餐廳點餐與飲食需求（少糖/去冰/不辣）",
+        turns: [
+          {
+            speaker: "餐廳服務生",
+            teacherEn: "Welcome! A table for three? Would you like to see the menu?",
+            teacherZh: "歡迎光臨！三位用餐嗎？需要看看菜單嗎？",
+            replies: [
+              { level: "標準回應", en: "Yes, please. Two adults and one child.", zh: "好的，麻煩你。兩位大人和一位小孩。" },
+              { level: "兒童座椅", en: "Yes, thank you. Do you have a kid menu?", zh: "好的，謝謝。請問有兒童菜單嗎？" }
+            ]
+          },
+          {
+            speaker: "餐廳服務生",
+            teacherEn: "Are you ready to order, or do you have any food requests?",
+            teacherZh: "請問準備好點餐了嗎，或是有什麼飲食上的需求？",
+            replies: [
+              { level: "不辣需求", en: "We would like the chicken rice, not spicy please.", zh: "我們想要點雞腿飯，請做不辣的。" },
+              { level: "無糖去冰", en: "One iced green tea, no sugar and no ice, please.", zh: "一杯冰綠茶，請幫我做無糖去冰。" }
+            ]
+          },
+          {
+            speaker: "餐廳服務生",
+            teacherEn: "Got it! No spicy food and no ice. Your meal will be ready soon.",
+            teacherZh: "收到！不辣且去冰。餐點很快就會為你們送上。",
+            replies: [
+              { level: "親切回應", en: "Sounds great. Thank you very much!", zh: "聽起來很棒，非常謝謝你！" },
+              { level: "詢問水杯", en: "Thank you! Could we also have some warm water?", zh: "謝謝！請問也可以給我們一些溫水嗎？" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "🏨 3. 飯店櫃檯辦理入住（Check-in）",
+        turns: [
+          {
+            speaker: "飯店櫃檯",
+            teacherEn: "Welcome to our hotel! Do you have a reservation under your name?",
+            teacherZh: "歡迎來到我們飯店！請問您有預約嗎？大名是？",
+            replies: [
+              { level: "報上訂房", en: "Hi, I have a booking for three nights under Hung.", zh: "嗨，我有預訂三晚的房間，姓洪。" },
+              { level: "出示憑證", en: "Yes, here is my booking confirmation on my phone.", zh: "有的，這是我手機上的訂房確認單。" }
+            ]
+          },
+          {
+            speaker: "飯店櫃檯",
+            teacherEn: "Thank you. Would you prefer a room on a high floor?",
+            teacherZh: "謝謝您。請問您希望安排在高樓層的房間嗎？",
+            replies: [
+              { level: "安靜高樓", en: "Yes, a quiet room on a high floor would be great.", zh: "好的，高樓層安靜一點的房間很棒。" },
+              { level: "靠近電梯", en: "Near the elevator would be very convenient for us.", zh: "靠近電梯對我們來說會很方便。" }
+            ]
+          },
+          {
+            speaker: "飯店櫃檯",
+            teacherEn: "Here are your room keys. Breakfast starts at seven on the second floor.",
+            teacherZh: "這是您的房卡。早餐七點在二樓開始供應。",
+            replies: [
+              { level: "道謝結束", en: "Got it, thank you! Have a nice day.", zh: "了解了，謝謝你！祝你有美好的一天。" },
+              { level: "詢問退房", en: "Thank you! What time is check-out?", zh: "謝謝！請問退房時間是幾點？" }
+            ]
+          }
+        ]
+      },
+      {
+        title: "🎢 4. 主題樂園與遊輪問路求助",
+        turns: [
+          {
+            speaker: "樂園工作人員",
+            teacherEn: "Hello there! Welcome to the park! How can I help you today?",
+            teacherZh: "你好呀！歡迎來到園區！今天有什麼我可以幫忙的嗎？",
+            replies: [
+              { level: "詢問方向", en: "Excuse me, where is the main parade route?", zh: "不好意思，請問主要遊行路線在哪裡？" },
+              { level: "詢問設施", en: "Hi! How long is the wait time for this ride?", zh: "嗨！請問這個遊樂設施要排隊多久？" }
+            ]
+          },
+          {
+            speaker: "樂園工作人員",
+            teacherEn: "Walk straight ahead and turn left at the castle. It starts at three!",
+            teacherZh: "直走到底在城堡那裡左轉。遊行三點開始！",
+            replies: [
+              { level: "確認感謝", en: "Straight ahead and turn left. Thank you so much!", zh: "直走然後左轉。非常謝謝你！" },
+              { level: "詢問拍照", en: "Thanks! Could you help take a family photo for us?", zh: "謝謝！請問可以幫我們拍一張全家福嗎？" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 4. STATE & STORAGE
+    // ==========================================
     const START_DATE_STR = "2026-12-16";
     const ALLOWED_VOICES = ["Samantha", "Karen", "Moira", "Rishi"];
 
@@ -872,7 +1151,11 @@
       rate: parseFloat(localStorage.getItem("adult_en_rate")) || 0.62,
       selectedVoiceName: localStorage.getItem("adult_en_voice") || "Samantha",
       vocab: JSON.parse(localStorage.getItem("adult_en_vocab_v2") || "[]"),
-      vocabFilter: "review"
+      vocabFilter: "review",
+      scenarioIdx: 0,
+      chatHistory: [],
+      turnStep: 0,
+      micFeedback: ""
     };
 
     if (state.rate !== 0.62 && state.rate !== 1.05) {
@@ -889,6 +1172,9 @@
 
     state.currentDay = computeAutoDay();
 
+    // ==========================================
+    // 5. SPEECH & RECOGNITION ENGINE
+    // ==========================================
     let availableVoices = [];
     let highlightTimer = null;
 
@@ -1025,6 +1311,9 @@
       `;
     }
 
+    // ==========================================
+    // 6. VOCABULARY BANK LOGIC
+    // ==========================================
     function saveVocabStorage() {
       localStorage.setItem("adult_en_vocab_v2", JSON.stringify(state.vocab));
       updateVocabBadge();
@@ -1032,7 +1321,7 @@
 
     function updateVocabBadge() {
       const reviewCount = state.vocab.filter(v => !v.mastered).length;
-      document.getElementById("vocabCountBadge").textContent = `${reviewCount} 待複習`;
+      document.getElementById("vocabCountBadge").textContent = `${reviewCount} 字`;
     }
 
     function isWordSaved(word) {
@@ -1094,18 +1383,22 @@
       renderVocab();
     }
 
+    // ==========================================
+    // 7. TAB NAVIGATION & RENDERERS
+    // ==========================================
     function switchTab(tabName) {
       stopSpeech();
       state.activeTab = tabName;
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
       });
-      ["roots", "news", "quiz", "vocab"].forEach(t => {
+      ["roots", "news", "chat", "quiz", "vocab"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
       });
 
       if (tabName === "roots") renderRoots();
       if (tabName === "news") renderNews();
+      if (tabName === "chat") renderRoleplay();
       if (tabName === "quiz") startQuiz();
       if (tabName === "vocab") renderVocab();
     }
@@ -1159,11 +1452,8 @@
                   ${saved ? "★ 已收藏" : "☆ 生字本"}
                 </button>
               </div>
-
               ${renderDualSpeedButtons(w.word, false, 0)}
-
               <div class="meaning">${w.zh}</div>
-
               <div class="example-box">
                 <div class="example-en">${w.en}</div>
                 ${renderDualSpeedButtons(w.en, false, 0)}
@@ -1271,6 +1561,191 @@
       `;
     }
 
+    // ==========================================
+    // 8. ROLEPLAY DIALOGUE ENGINE
+    // ==========================================
+    function initScenarioSelect() {
+      const sel = document.getElementById("scenarioSelect");
+      sel.innerHTML = ROLEPLAY_SCENARIOS.map(
+        (s, idx) => `<option value="${idx}">${s.title}</option>`
+      ).join("");
+      sel.value = state.scenarioIdx;
+    }
+
+    function changeScenario(idxVal) {
+      stopSpeech();
+      state.scenarioIdx = parseInt(idxVal, 10);
+      resetRoleplay();
+    }
+
+    function resetRoleplay() {
+      stopSpeech();
+      state.turnStep = 0;
+      state.chatHistory = [];
+      state.micFeedback = "";
+      renderRoleplay(true);
+    }
+
+    function selectReplyOption(replyIdx) {
+      const scenario = ROLEPLAY_SCENARIOS[state.scenarioIdx];
+      const currentTurn = scenario.turns[state.turnStep];
+      if (!currentTurn) return;
+
+      const chosen = currentTurn.replies[replyIdx];
+      state.chatHistory.push({
+        speaker: currentTurn.speaker,
+        teacherEn: currentTurn.teacherEn,
+        teacherZh: currentTurn.teacherZh,
+        userEn: chosen.en,
+        userZh: chosen.zh
+      });
+
+      state.turnStep++;
+      state.micFeedback = "";
+      renderRoleplay(true);
+    }
+
+    function practicePronunciation(expectedEn, btnId) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        state.micFeedback = "⚠️ 此瀏覽器不支援網頁麥克風辨識，建議直接點選句型或使用下方 Gemini Live 語音對話！";
+        renderRoleplay(false);
+        return;
+      }
+
+      stopSpeech();
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.classList.add("recording");
+        btn.textContent = "🎙️ 請開口唸出英文...";
+      }
+
+      const recognition = new SpeechRec();
+      recognition.lang = "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = event => {
+        const spoken = event.results[0][0].transcript;
+        state.micFeedback = `🎤 系統聽到你唸：「${spoken}」 — 發音很棒！可點「採用此句回答 ➔」進入下一輪。`;
+        renderRoleplay(false);
+      };
+
+      recognition.onerror = () => {
+        state.micFeedback = "⚠️ 沒有偵測到聲音，請靠近麥克風再試一次，或直接點選句型推進對話。";
+        renderRoleplay(false);
+      };
+
+      recognition.start();
+    }
+
+    function renderRoleplay(autoSpeakTeacher = false) {
+      const scenario = ROLEPLAY_SCENARIOS[state.scenarioIdx] || ROLEPLAY_SCENARIOS[0];
+      const area = document.getElementById("roleplayArea");
+
+      let historyHtml = state.chatHistory
+        .map(
+          h => `
+          <div class="chat-bubble-teacher" style="opacity:0.86;">
+            <div class="role-tag"><span>👩‍🏫 ${h.speaker}</span></div>
+            <div class="sentence-en" style="font-size:0.96rem;">${h.teacherEn}</div>
+            <div class="sentence-zh">${h.teacherZh}</div>
+          </div>
+          <div class="chat-bubble-user">
+            <div class="role-tag" style="color:#065f46;"><span>🙋‍♀️ 你的回答</span></div>
+            <div class="sentence-en" style="font-size:0.96rem;">${h.userEn}</div>
+            <div class="sentence-zh">${h.userZh}</div>
+            ${renderDualSpeedButtons(h.userEn, false, 0)}
+          </div>
+        `
+        )
+        .join("");
+
+      if (state.turnStep >= scenario.turns.length) {
+        area.innerHTML = `
+          <div class="card">
+            ${historyHtml}
+            <div style="text-align:center;padding:12px 4px;background:#ecfdf5;border-radius:12px;">
+              <div style="font-size:1.5rem;">👏</div>
+              <div style="font-weight:800;color:#065f46;margin:4px 0;">本情境對話練習完成！</div>
+              <div class="muted-note">你可以重新練習本情境，或切換其他旅遊與餐廳場景。</div>
+              <button class="primary-action-btn" onclick="resetRoleplay()">🔄 再練習一次本情境</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentTurn = scenario.turns[state.turnStep];
+      area.innerHTML = `
+        <div class="card">
+          ${historyHtml}
+
+          <!-- Current Teacher Prompt -->
+          <div class="chat-bubble-teacher">
+            <div class="role-tag">
+              <span>👩‍🏫 ${currentTurn.speaker}（第 ${state.turnStep + 1} / ${scenario.turns.length} 輪）</span>
+            </div>
+            <div class="sentence-en">${currentTurn.teacherEn}</div>
+            <div class="sentence-zh">${currentTurn.teacherZh}</div>
+            ${renderDualSpeedButtons(currentTurn.teacherEn, false, 0)}
+          </div>
+
+          ${
+            state.micFeedback
+              ? `<div style="background:#fef3c7;color:#92400e;padding:9px 12px;border-radius:10px;font-size:0.83rem;font-weight:700;margin-bottom:10px;">
+                  ${state.micFeedback}
+                </div>`
+              : ""
+          }
+
+          <div style="font-size:0.84rem;font-weight:800;color:#334155;margin:10px 0 8px;">
+            👇 選擇你的回答（可先聽示範或按麥克風跟讀）：
+          </div>
+
+          ${currentTurn.replies
+            .map(
+              (rep, rIdx) => `
+              <div class="reply-choice-card">
+                <span class="reply-level">${rep.level}</span>
+                <div class="sentence-en" style="font-size:0.98rem;">${rep.en}</div>
+                <div class="sentence-zh">${rep.zh}</div>
+                ${renderDualSpeedButtons(rep.en, false, 0)}
+                <div class="reply-actions">
+                  <button class="mic-btn" id="mic-btn-${rIdx}"
+                    onclick="practicePronunciation('${rep.en.replace(/'/g, "\\'")}', 'mic-btn-${rIdx}')">
+                    🎤 唸出這句練習
+                  </button>
+                  <button class="choose-reply-btn" onclick="selectReplyOption(${rIdx})">
+                    採用此句回答 ➔
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      `;
+
+      if (autoSpeakTeacher) {
+        setTimeout(() => speakText(currentTurn.teacherEn, state.rate, false, 0), 220);
+      }
+    }
+
+    function copyGeminiLivePrompt() {
+      const text = document.getElementById("geminiLivePromptText").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          document.getElementById("copyFeedback").textContent = "✅ 已複製！請點擊 Gemini 右下角「Live 波形按鈕」貼上開始對話。";
+        });
+      } else {
+        document.getElementById("copyFeedback").textContent = "請長按上方紫框文字手動複製即可使用。";
+      }
+    }
+
+    // ==========================================
+    // 9. QUIZ ENGINE (Fixed 10 Questions)
+    // ==========================================
     let quizState = {
       questions: [],
       currentIndex: 0,
@@ -1441,6 +1916,9 @@
       renderQuizQuestion();
     }
 
+    // ==========================================
+    // 10. VOCABULARY BANK RENDERER
+    // ==========================================
     function renderVocab() {
       const area = document.getElementById("vocabListArea");
       const list =
@@ -1496,8 +1974,10 @@
         .join("");
     }
 
+    // Initialize
     initDaySelect();
     initNewsSelect();
+    initScenarioSelect();
     updateVocabBadge();
     renderRoots();
     renderNews();
