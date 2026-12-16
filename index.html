@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="英文學習中心">
+<title>成人英文進階學習中心</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0d9488;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+  header { background: linear-gradient(135deg, var(--primary), #1e40af); color: white; padding: 1.25rem 1.25rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+  header p { margin: 0.25rem 0 0; font-size: 0.82rem; opacity: 0.9; }
+  .container { max-width: 860px; margin: 1rem auto; padding: 0 0.9rem 3.5rem; }
+  .nav-tabs { display: flex; gap: 0.4rem; overflow-x: auto; margin-bottom: 1rem; border-bottom: 2px solid var(--border); padding-bottom: 0.5rem; }
+  .tab-btn { background: none; border: none; padding: 0.6rem 0.9rem; font-size: 0.92rem; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 8px; white-space: nowrap; }
+  .tab-btn.active { background: var(--primary); color: white; }
+  .card { background: var(--card); border-radius: 12px; padding: 1.15rem; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 1rem; }
+  .day-selector { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; }
+  select, input[type="text"] { padding: 0.55rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; background: white; }
+  .word-item { border-bottom: 1px solid var(--border); padding: 1rem 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+  .word-item:last-child { border-bottom: none; }
+  .word-title { font-size: 1.15rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+  .pos-tag { font-size: 0.75rem; background: #e0e7ff; color: var(--primary); padding: 0.12rem 0.42rem; border-radius: 4px; font-weight: 600; }
+  .btn { padding: 0.45rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: white; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+  .btn:active { background: #e2e8f0; }
+  .btn-primary { background: var(--primary-light); color: white; border: none; }
+  .btn-accent { background: var(--accent); color: white; border: none; }
+  .btn-saved { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+  .example-box { background: #f8fafc; padding: 0.65rem 0.85rem; border-left: 3px solid var(--accent); border-radius: 4px; margin-top: 0.5rem; font-size: 0.95rem; }
+  .quiz-option { display: block; width: 100%; text-align: left; padding: 0.85rem 1rem; margin: 0.5rem 0; border-radius: 8px; border: 1px solid var(--border); background: white; font-size: 0.95rem; cursor: pointer; }
+  .quiz-option.correct { background: #dcfce7; border-color: var(--success); color: #14532d; font-weight: 600; }
+  .quiz-option.wrong { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; font-size: 0.75rem; border-radius: 999px; background: #ccfbf1; color: #0f766e; font-weight: 600; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>成人英文進階學習中心</h1>
+  <p>自動日期進度 × Google 自然語音 (0.75x) × 永久生字本</p>
+</header>
+
+<div class="container">
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tree', this)">🌳 今日詞根</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">🎯 5題輕鬆測驗</button>
+    <button class="tab-btn" onclick="switchTab('vocab', this)">📓 專屬生字本 (<span id="vocabCount">0</span>)</button>
+  </div>
+
+  <!-- Tab 1 -->
+  <div id="tab-tree">
+    <div class="card day-selector">
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <select id="daySelect" onchange="renderDay()"></select>
+        <button class="btn" id="rateBtn" onclick="toggleRate()">🐢 語速 0.75x</button>
+      </div>
+      <span class="badge" id="rootBadge">核心母字</span>
+    </div>
+    <div class="card" id="wordListContainer"></div>
+  </div>
+
+  <!-- Tab 2 -->
+  <div id="tab-quiz" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <strong>選擇練習模式（每回合 5 題）：</strong>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startRound('sentence')">📝 生活短句選詞</button>
+          <button class="btn" onclick="startRound('audio')">🎧 聽音選詞＋跟讀</button>
+        </div>
+      </div>
+      <div id="quizArea">
+        <p style="color:var(--muted);">點擊上方按鈕開始今日 5 題測驗，會自動混入「專屬生字本」中的單字加強複習。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3 -->
+  <div id="tab-vocab" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+        <strong>➕ 新增生字（自動查中文＋例句發音）</strong>
+        <button class="btn" onclick="openBackup()">🔄 備份 / 還原</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <input type="text" id="newWordInput" placeholder="輸入英文單字，例如：predict" oninput="autoLookup()" style="flex:1; min-width:160px;">
+          <input type="text" id="newMeaningInput" placeholder="自動帶出中文釋義..." style="flex:1; min-width:160px;">
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <input type="text" id="newSentenceInput" placeholder="（選填）輸入生活短句，留白會自動產生" style="flex:1; min-width:220px;">
+          <button class="btn btn-accent" onclick="addCustomWord()">加入生字本</button>
+        </div>
+      </div>
+      <div id="lookupStatus" style="font-size:0.8rem; color:var(--muted); margin-top:0.35rem;"></div>
+    </div>
+    <div class="card" id="vocabListContainer"></div>
+  </div>
+</div>
+
+<script>
+const CURRICULUM = [
+  { day: 1, root: "construct · struct (建造、結構)", words: [
+    { word: "infrastructure", pos: "n.", ipa: "/ˈɪn.frəˌstrʌk.tʃɚ/", meaning: "基礎設施、公共建設", sentence: "Good roads are key ____.", zh: "良好的道路是關鍵的基礎設施。" },
+    { word: "restructure", pos: "v.", ipa: "/ˌriːˈstrʌk.tʃɚ/", meaning: "重組、調整", sentence: "We need to ____ our team.", zh: "我們需要重組我們的團隊。" },
+    { word: "constructive", pos: "adj.", ipa: "/kənˈstrʌk.tɪv/", meaning: "建設性的、有幫助的", sentence: "Thank you for your ____ advice.", zh: "謝謝你提供有建設性的建議。" },
+    { word: "obstruct", pos: "v.", ipa: "/əbˈstrʌkt/", meaning: "擋住、阻礙", sentence: "Fallen trees ____ the small road.", zh: "倒塌的樹木擋住了這條小路。" }
+  ]},
+  { day: 2, root: "attract · tract (拉、引、牽引)", words: [
+    { word: "extract", pos: "v./n.", ipa: "/ɪkˈstrækt/", meaning: "提煉、取出、萃取物", sentence: "They ____ sweet juice from oranges.", zh: "他們從柳丁中萃取出甜美的果汁。" },
+    { word: "retract", pos: "v.", ipa: "/rɪˈtrækt/", meaning: "收回（話語或承諾）", sentence: "He had to ____ his rude words.", zh: "他不得不收回他無禮的話。" },
+    { word: "protracted", pos: "adj.", ipa: "/proʊˈtræk.tɪd/", meaning: "拖很久的、漫長的", sentence: "Nobody likes a ____ boring meeting.", zh: "沒有人喜歡拖很久的無聊會議。" },
+    { word: "detract", pos: "v.", ipa: "/dɪˈtrækt/", meaning: "減損、扣分", sentence: "Small mistakes do not ____ from her success.", zh: "小錯誤不會減損她的成功。" }
+  ]},
+  { day: 3, root: "transport · port (搬運、港口、承載)", words: [
+    { word: "portfolio", pos: "n.", ipa: "/pɔːrtˈfoʊ.li.oʊ/", meaning: "作品集、投資組合", sentence: "She showed her art ____ to us.", zh: "她向我們展示了她的藝術作品集。" },
+    { word: "rapport", pos: "n.", ipa: "/ræpˈɔːr/", meaning: "默契、融洽關係", sentence: "Good teachers build strong ____ with students.", zh: "好老師會和學生建立深厚的默契。" },
+    { word: "deportment", pos: "n.", ipa: "/dɪˈpɔːrt.mənt/", meaning: "舉止、風度", sentence: "Her calm ____ impressed everyone at dinner.", zh: "她從容的風度讓晚餐上的每個人印象深刻。" },
+    { word: "purport", pos: "v.", ipa: "/pɚˈpɔːrt/", meaning: "自稱、聲稱", sentence: "Fake emails ____ to be from your bank.", zh: "詐騙信件會自稱來自你的銀行。" }
+  ]},
+  { day: 4, root: "view (看、檢視、視野)", words: [
+    { word: "worldview", pos: "n.", ipa: "/ˈwɝːld.vjuː/", meaning: "世界觀、人生觀", sentence: "Traveling abroad changed my ____.", zh: "出國旅行改變了我的世界觀。" },
+    { word: "purvey", pos: "v.", ipa: "/pɚˈveɪ/", meaning: "供應、提供（食物或商品）", sentence: "This local shop ____ fresh bread daily.", zh: "這家在地小店每天供應新鮮麵包。" },
+    { word: "overview", pos: "n.", ipa: "/ˈoʊ.vɚ.vjuː/", meaning: "概覽、大綱", sentence: "Here is a quick ____ of our trip.", zh: "這是我們這趟旅行的快速概覽。" },
+    { word: "viewpoint", pos: "n.", ipa: "/ˈvjuː.pɔɪnt/", meaning: "觀點、看法", sentence: "I respect your ____ on this issue.", zh: "我尊重你對這件事的看法。" }
+  ]},
+  { day: 5, root: "inspect · spect / spic (看、觀察、視角)", words: [
+    { word: "perspective", pos: "n.", ipa: "/pɚˈspek.tɪv/", meaning: "視角、觀點", sentence: "Try looking at it from my ____.", zh: "試著從我的視角來看這件事。" },
+    { word: "prospect", pos: "n.", ipa: "/ˈprɑː.spekt/", meaning: "前景、展望、期待的事", sentence: "The ____ of a holiday excites us.", zh: "放假的期待讓我們很興奮。" },
+    { word: "inspect", pos: "v.", ipa: "/ɪnˈspekt/", meaning: "檢查、查看", sentence: "Please ____ the fruit before buying it.", zh: "買水果前請先檢查一下。" },
+    { word: "retrospect", pos: "n.", ipa: "/ˈret.rə.spekt/", meaning: "回顧（in retrospect 回想起來）", sentence: "In ____, staying home was a smart choice.", zh: "回想起來，待在家裡是明智的選擇。" },
+    { word: "conspicuous", pos: "adj.", ipa: "/kənˈspɪk.ju.əs/", meaning: "顯眼的、引人注目的", sentence: "His bright red hat was very ____.", zh: "他鮮紅色的帽子非常顯眼。" },
+    { word: "skeptical", pos: "adj.", ipa: "/ˈskep.tɪ.kəl/", meaning: "懷疑的、半信半疑的", sentence: "I am ____ about that cheap online deal.", zh: "我對網路上那個超便宜的優惠半信半疑。" }
+  ]},
+  { day: 6, root: "predict · dict (說、宣告、預言)", words: [
+    { word: "predict", pos: "v.", ipa: "/prɪˈdɪkt/", meaning: "預測、預料", sentence: "Nobody can ____ the weather.", zh: "沒有人能預測天氣。" },
+    { word: "contradict", pos: "v.", ipa: "/ˌkɑːn.trəˈdɪkt/", meaning: "自相矛盾、反駁", sentence: "Your words ____ your happy smile.", zh: "你的話跟你的開心笑容自相矛盾。" },
+    { word: "verdict", pos: "n.", ipa: "/ˈvɝː.dɪkt/", meaning: "評價、定論", sentence: "What is your ____ on this new cake?", zh: "你對這塊新蛋糕的評價如何？" },
+    { word: "dictate", pos: "v.", ipa: "/ˈdɪk.teɪt/", meaning: "決定、支配", sentence: "The weather will ____ our weekend plan.", zh: "天氣將決定我們週末的計畫。" },
+    { word: "indict", pos: "v.", ipa: "/ɪnˈdaɪt/", meaning: "指責、控告（c 不發音）", sentence: "Customers ____ the store for high prices.", zh: "顧客指責這家店價格太高。" },
+    { word: "vindicate", pos: "v.", ipa: "/ˈvɪn.də.keɪt/", meaning: "證實……是對的", sentence: "Sunny skies will ____ my picnic plan.", zh: "晴朗的天氣會證實我的野餐計畫是對的。" }
+  ]},
+  { day: 7, root: "project · ject (投擲、射出、拋出)", words: [
+    { word: "trajectory", pos: "n.", ipa: "/trəˈdʒek.tɚ.i/", meaning: "軌跡、發展方向", sentence: "The ball followed a high ____.", zh: "球沿著高高的軌跡飛出去。" },
+    { word: "conjecture", pos: "n./v.", ipa: "/kənˈdʒek.tʃɚ/", meaning: "猜測、推測", sentence: "That story is just pure ____.", zh: "那個傳聞純屬猜測。" },
+    { word: "objective", pos: "n./adj.", ipa: "/əbˈdʒek.tɪv/", meaning: "目標；客觀的", sentence: "Our main ____ is to save money.", zh: "我們的主要目標是存錢。" },
+    { word: "interject", pos: "v.", ipa: "/ˌɪn.tɚˈdʒekt/", meaning: "插話、突然插入", sentence: "Please do not ____ while she speaks.", zh: "她說話時請不要插話。" }
+  ]},
+  { day: 8, root: "convert · vert / vers (轉向、旋轉)", words: [
+    { word: "versatile", pos: "adj.", ipa: "/ˈvɝː.sə.t̬əl/", meaning: "多用途的、多才多藝的", sentence: "Eggs are a very ____ cooking ingredient.", zh: "雞蛋是非常多用途的烹飪食材。" },
+    { word: "revert", pos: "v.", ipa: "/rɪˈvɝːt/", meaning: "恢復到原狀", sentence: "The phone will ____ to old settings.", zh: "手機將會恢復到舊設定。" },
+    { word: "divert", pos: "v.", ipa: "/dɪˈvɝːt/", meaning: "轉移（注意力）、改道", sentence: "Music helps ____ my mind from stress.", zh: "音樂有助於把我的注意力從壓力轉移開。" },
+    { word: "adverse", pos: "adj.", ipa: "/ædˈvɝːs/", meaning: "不利的、糟糕的", sentence: "We stayed inside due to ____ weather.", zh: "因為天氣不利，我們待在室內。" }
+  ]},
+  { day: 9, root: "transmit · mit / miss (送出、派遣、允許)", words: [
+    { word: "remit", pos: "v.", ipa: "/rɪˈmɪt/", meaning: "匯款、支付", sentence: "Please ____ the hotel fee by Friday.", zh: "請在週五前匯出飯店費用。" },
+    { word: "intermittent", pos: "adj.", ipa: "/ˌɪn.tɚˈmɪt.ənt/", meaning: "斷斷續續的、間歇性的", sentence: "We had ____ rain all afternoon.", zh: "整個下午都下著斷斷續續的雨。" },
+    { word: "premise", pos: "n.", ipa: "/ˈprem.ɪs/", meaning: "前提、假設", sentence: "The movie has a very funny ____.", zh: "這部電影有一個非常有趣的前提設定。" },
+    { word: "commission", pos: "n./v.", ipa: "/kəˈmɪʃ.ən/", meaning: "委託創作、佣金", sentence: "They will ____ a painting for the living room.", zh: "他們將委託創作一幅客廳掛畫。" }
+  ]},
+  { day: 10, root: "introduce · duce / duct (引導、帶領)", words: [
+    { word: "conducive", pos: "adj.", ipa: "/kənˈduː.sɪv/", meaning: "有助於……的（搭配 to）", sentence: "A quiet room is ____ to good sleep.", zh: "安靜的房間有助於良好睡眠。" },
+    { word: "deduce", pos: "v.", ipa: "/dɪˈduːs/", meaning: "推斷出、猜出", sentence: "You can ____ the meaning from the picture.", zh: "你可以從圖片推斷出意思。" },
+    { word: "induce", pos: "v.", ipa: "/ɪnˈduːs/", meaning: "促使、引起", sentence: "Warm milk can help ____ sleep.", zh: "溫牛奶有助於引起睡意。" },
+    { word: "productive", pos: "adj.", ipa: "/prəˈdʌk.tɪv/", meaning: "有成效的、充實的", sentence: "I had a very ____ morning today.", zh: "我今天早上過得非常充實有成效。" }
+  ]}
+];
+
+const STORAGE_KEY = 'adult_english_master_vocab_permanent';
+let savedVocab = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let speechRate = 0.75;
+
+function getTodayCyclicDay() {
+  const anchor = new Date(2026, 11, 16); // Dec 16, 2026 -> Day 6
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((today - anchor) / (1000 * 60 * 60 * 24));
+  let day = ((6 - 1 + diffDays) % 10 + 10) % 10 + 1;
+  return day;
+}
+
+let currentDay = getTodayCyclicDay();
+let roundQuestions = [];
+let roundIndex = 0;
+let roundScore = 0;
+let roundMode = 'sentence';
+
+let preferredVoice = null;
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  preferredVoice =
+    voices.find(v => v.name.includes('Google US English')) ||
+    voices.find(v => v.name.includes('Ava') && v.lang.startsWith('en')) ||
+    voices.find(v => v.name.includes('Samantha') && v.lang.startsWith('en')) ||
+    voices.find(v => v.lang === 'en-US') ||
+    voices.find(v => v.lang.startsWith('en'));
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  if (!preferredVoice) loadVoices();
+  const u = new SpeechSynthesisUtterance(text);
+  if (preferredVoice) u.voice = preferredVoice;
+  u.lang = 'en-US';
+  u.rate = speechRate;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleRate() {
+  speechRate = speechRate === 0.75 ? 0.92 : 0.75;
+  document.getElementById('rateBtn').textContent = speechRate === 0.75 ? '🐢 語速 0.75x' : '🐇 語速 0.92x';
+}
+
+function init() {
+  const sel = document.getElementById('daySelect');
+  CURRICULUM.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.day;
+    opt.textContent = `Day ${item.day} · ${item.root}`;
+    if (item.day === currentDay) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  renderDay();
+  renderVocab();
+}
+
+function escapeJsStr(str) {
+  return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+function isSaved(word) {
+  return savedVocab.some(v => v.word.toLowerCase() === word.toLowerCase());
+}
+
+function toggleSaveWord(wordObj) {
+  const idx = savedVocab.findIndex(v => v.word.toLowerCase() === wordObj.word.toLowerCase());
+  if (idx >= 0) {
+    savedVocab.splice(idx, 1);
+  } else {
+    savedVocab.unshift({ ...wordObj, weight: 3 });
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedVocab));
+  renderDay();
+  renderVocab();
+}
+
+function renderDay() {
+  currentDay = parseInt(document.getElementById('daySelect').value, 10);
+  const data = CURRICULUM.find(d => d.day === currentDay) || CURRICULUM[0];
+  document.getElementById('rootBadge').textContent = data.root;
+  const container = document.getElementById('wordListContainer');
+  container.innerHTML = data.words.map(w => {
+    const saved = isSaved(w.word);
+    const fullSentence = w.sentence.replace('____', w.word);
+    return `
+      <div class="word-item">
+        <div style="flex:1;">
+          <div class="word-title">
+            <span>${w.word}</span>
+            <span class="pos-tag">${w.pos}</span>
+            <span style="font-size:0.82rem; color:var(--muted); font-weight:400;">${w.ipa}</span>
+            <button class="btn" onclick="speak('${escapeJsStr(w.word)}')">🔊 發音</button>
+          </div>
+          <div style="margin-top:0.25rem; font-weight:600;">${w.meaning}</div>
+          <div class="example-box">
+            <div>${fullSentence} <button class="btn" style="padding:0.15rem 0.5rem; font-size:0.78rem;" onclick="speak('${escapeJsStr(fullSentence)}')">🔊 朗讀例句</button></div>
+            <div style="color:var(--muted); font-size:0.85rem; margin-top:0.2rem;">${w.zh}</div>
+          </div>
+        </div>
+        <button class="btn ${saved ? 'btn-saved' : ''}" onclick='toggleSaveWord(${JSON.stringify(w)})'>
+          ${saved ? '★ 已存' : '☆ 生字本'}
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+let lookupTimer = null;
+function autoLookup() {
+  clearTimeout(lookupTimer);
+  const word = document.getElementById('newWordInput').value.trim();
+  const status = document.getElementById('lookupStatus');
+  if (!word) { status.textContent = ''; return; }
+  status.textContent = '查詢中文釋義中...';
+  lookupTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-TW`);
+      const json = await res.json();
+      if (json && json.responseData && json.responseData.translatedText) {
+        document.getElementById('newMeaningInput').value = json.responseData.translatedText;
+        status.textContent = '已自動帶出釋義';
+      }
+    } catch (e) {
+      status.textContent = '請手動輸入中文釋義';
+    }
+  }, 500);
+}
+
+function addCustomWord() {
+  const word = document.getElementById('newWordInput').value.trim();
+  const meaning = document.getElementById('newMeaningInput').value.trim();
+  const customSentence = document.getElementById('newSentenceInput').value.trim();
+  if (!word) return;
+
+  let sentenceTemplate = `I use "____" in my daily life.`;
+  if (customSentence) {
+    const regex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    sentenceTemplate = regex.test(customSentence) ? customSentence.replace(regex, '____') : customSentence;
+  }
+
+  if (!isSaved(word)) {
+    savedVocab.unshift({
+      word,
+      pos: '自訂',
+      ipa: '',
+      meaning: meaning || '自訂生字',
+      sentence: sentenceTemplate,
+      zh: customSentence ? `自訂例句（${meaning || word}）` : `我在日常生活中會用到「${word}」。`,
+      weight: 4
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedVocab));
+    renderVocab();
+  }
+  document.getElementById('newWordInput').value = '';
+  document.getElementById('newMeaningInput').value = '';
+  document.getElementById('newSentenceInput').value = '';
+  document.getElementById('lookupStatus').textContent = '';
+}
+
+function renderVocab() {
+  document.getElementById('vocabCount').textContent = savedVocab.length;
+  const container = document.getElementById('vocabListContainer');
+  if (savedVocab.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted);">目前生字本尚無單字。點擊「☆ 生字本」或在此新增後，資料會永久存在手機裡，且每個單字與例句都有語音朗讀！</p>';
+    return;
+  }
+  container.innerHTML = savedVocab.map((w, i) => {
+    const fullSentence = (w.sentence || `I use "${w.word}" in my daily life.`).replace('____', w.word);
+    return `
+      <div class="word-item">
+        <div style="flex:1;">
+          <div class="word-title">
+            <span>${w.word}</span>
+            ${w.pos ? `<span class="pos-tag">${w.pos}</span>` : ''}
+            <button class="btn" onclick="speak('${escapeJsStr(w.word)}')">🔊 單字</button>
+          </div>
+          <div style="margin-top:0.25rem; font-weight:600;">${w.meaning}</div>
+          <div class="example-box">
+            <div>
+              ${fullSentence}
+              <button class="btn" style="padding:0.15rem 0.5rem; font-size:0.78rem; margin-left:0.3rem;" onclick="speak('${escapeJsStr(fullSentence)}')">🔊 朗讀例句</button>
+            </div>
+            ${w.zh ? `<div style="color:var(--muted); font-size:0.85rem; margin-top:0.2rem;">${w.zh}</div>` : ''}
+          </div>
+        </div>
+        <button class="btn" style="color:var(--danger);" onclick="removeVocab(${i})">移除</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeVocab(idx) {
+  savedVocab.splice(idx, 1);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(savedVocab));
+  renderVocab();
+  renderDay();
+}
+
+function openBackup() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(savedVocab))));
+  const input = prompt("【備份】請全選複製下方代碼保存；\n【還原】請貼上舊代碼並按確定：", code);
+  if (input && input !== code) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(input.trim()))));
+      if (Array.isArray(parsed)) {
+        savedVocab = parsed;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedVocab));
+        renderVocab();
+        renderDay();
+        alert("生字本已成功還原！");
+      }
+    } catch (e) {
+      alert("代碼格式錯誤，無法還原。");
+    }
+  }
+}
+
+function startRound(mode) {
+  roundMode = mode;
+  roundIndex = 0;
+  roundScore = 0;
+  const todayWords = (CURRICULUM.find(d => d.day === currentDay) || CURRICULUM[0]).words;
+  const otherWords = CURRICULUM.filter(d => d.day !== currentDay).flatMap(d => d.words);
+  const pool = [...todayWords, ...savedVocab, ...otherWords.sort(() => 0.5 - Math.random()).slice(0, 4)];
+  const uniquePool = Array.from(new Map(pool.map(item => [item.word, item])).values());
+  roundQuestions = uniquePool.sort(() => 0.5 - Math.random()).slice(0, 5);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const area = document.getElementById('quizArea');
+  if (roundIndex >= roundQuestions.length) {
+    area.innerHTML = `
+      <div style="text-align:center; padding:1rem 0;">
+        <h3>🎉 完成！得分：${roundScore} / ${roundQuestions.length}</h3>
+        <p style="color:var(--muted);">答錯的單字已自動存進「專屬生字本」，下次測驗會優先複習。</p>
+        <button class="btn btn-primary" onclick="startRound('${roundMode}')">再練習 5 題</button>
+      </div>
+    `;
+    return;
+  }
+
+  const target = roundQuestions[roundIndex];
+  const allWords = CURRICULUM.flatMap(d => d.words);
+  const distractors = allWords
+    .filter(w => w.word !== target.word && w.word.slice(0, 4) !== target.word.slice(0, 4))
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 3);
+  const options = [target, ...distractors].sort(() => 0.5 - Math.random());
+
+  if (roundMode === 'sentence') {
+    area.innerHTML = `
+      <div style="margin-bottom:0.75rem;"><span class="badge">生活短句選詞 · 第 ${roundIndex + 1} / ${roundQuestions.length} 題</span></div>
+      <p style="font-size:1.05rem; font-weight:600;">${target.sentence}</p>
+      <p style="font-size:0.9rem; color:var(--accent); margin-top:-0.25rem;">💡 ${target.zh}</p>
+      <div id="optionsBox">
+        ${options.map(opt => `<button class="quiz-option" onclick="submitAnswer(this, '${escapeJsStr(opt.word)}', '${escapeJsStr(target.word)}')">${opt.word} <span style="color:var(--muted); font-size:0.85rem;">(${opt.meaning})</span></button>`).join('')}
+      </div>
+      <div id="postActionBox"></div>
+    `;
+  } else {
+    speak(target.word);
+    area.innerHTML = `
+      <div style="margin-bottom:0.75rem;"><span class="badge">聽音選詞＋跟讀 · 第 ${roundIndex + 1} / ${roundQuestions.length} 題</span></div>
+      <p>請聽發音，選出正確單字（<strong>${target.meaning}</strong>）：</p>
+      <button class="btn btn-primary" style="margin-bottom:0.75rem;" onclick="speak('${escapeJsStr(target.word)}')">🔊 再聽一次發音</button>
+      <div id="optionsBox">
+        ${options.map(opt => `<button class="quiz-option" onclick="submitAnswer(this, '${escapeJsStr(opt.word)}', '${escapeJsStr(target.word)}')">${opt.word}</button>`).join('')}
+      </div>
+      <div id="postActionBox"></div>
+    `;
+  }
+}
+
+function submitAnswer(btn, chosen, correct) {
+  const btns = document.querySelectorAll('.quiz-option');
+  btns.forEach(b => b.disabled = true);
+  const targetObj = roundQuestions[roundIndex];
+  const fullSentence = targetObj ? targetObj.sentence.replace('____', targetObj.word) : correct;
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    roundScore++;
+    speak(correct);
+  } else {
+    btn.classList.add('wrong');
+    btns.forEach(b => { if (b.textContent.trim().startsWith(correct)) b.classList.add('correct'); });
+    if (targetObj && !isSaved(correct)) {
+      savedVocab.unshift({ ...targetObj, weight: 4 });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedVocab));
+      renderVocab();
+      renderDay();
+    }
+  }
+
+  document.getElementById('postActionBox').innerHTML = `
+    <div style="margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+      <button class="btn" onclick="speak('${escapeJsStr(fullSentence)}')">🔊 聽完整例句</button>
+      <button class="btn" onclick="practiceSpeech('${escapeJsStr(correct)}')">🎤 跟讀練習</button>
+      <button class="btn btn-primary" onclick="nextQuestion()">下一題 ➔</button>
+      <span id="speechFeedback" style="font-size:0.85rem; color:var(--muted);"></span>
+    </div>
+  `;
+}
+
+function practiceSpeech(targetWord) {
+  const feedback = document.getElementById('speechFeedback');
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    feedback.textContent = '請直接點擊發音按鈕跟讀。';
+    return;
+  }
+  const recog = new SpeechRecognition();
+  recog.lang = 'en-US';
+  feedback.textContent = '🎙️ 請唸出：' + targetWord + '...';
+  recog.onresult = (e) => {
+    const spoken = e.results[0][0].transcript.trim().toLowerCase();
+    if (spoken.includes(targetWord.toLowerCase())) {
+      feedback.style.color = 'var(--success)';
+      feedback.textContent = `✅ 發音標準：「${spoken}」`;
+    } else {
+      feedback.style.color = 'var(--danger)';
+      feedback.textContent = `辨識結果：「${spoken}」，可再試一次。`;
+    }
+  };
+  recog.onerror = () => { feedback.textContent = '請確認麥克風權限後再試。'; };
+  recog.start();
+}
+
+function nextQuestion() {
+  roundIndex++;
+  renderQuestion();
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  ['tree', 'quiz', 'vocab'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
