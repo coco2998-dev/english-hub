@@ -15,6 +15,9 @@
       --cnn-red-bg: #fef2f2;
       --purple: #6d28d9;
       --purple-bg: #f5f3ff;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -132,6 +135,36 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       border: 1px solid var(--border);
+    }
+
+    .review-card-banner {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .review-banner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .review-banner-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--amber-text);
+    }
+
+    .review-mini-item {
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
     }
 
     .section-title {
@@ -345,6 +378,64 @@
       border-color: #f59e0b;
       background: #fffbeb;
       color: #b45309;
+    }
+
+    /* Flashcard Styles */
+    .flashcard-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      margin: 10px 0 12px;
+      cursor: pointer;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .flashcard-word {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .flashcard-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .flashcard-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-outline-amber {
+      border: 1.5px solid #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-solid-green {
+      border: none;
+      background: var(--success);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .cnn-panel {
@@ -672,9 +763,22 @@
       margin-top: 6px;
     }
 
+    .secondary-action-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
     .filter-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
@@ -683,9 +787,9 @@
       border: 1.5px solid #cbd5e1;
       background: #f8fafc;
       color: #475569;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -707,7 +811,7 @@
       <div class="header-top">
         <div>
           <h1>成人英文進階學習中心</h1>
-          <div class="header-sub">10日詞根 × 國際新聞 × 情境對話 × 10題測驗</div>
+          <div class="header-sub">10日詞根 × 國際新聞 × 情境對話 × 複習測驗</div>
         </div>
         <div class="day-pill" id="headerDayBadge">Day 1 / 10</div>
       </div>
@@ -728,16 +832,17 @@
       </button>
       <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">
         <span>🎯 測驗</span>
-        <span class="tab-badge">10題</span>
+        <span class="tab-badge">複習/10題</span>
       </button>
       <button class="tab-btn" data-tab="vocab" onclick="switchTab('vocab')">
-        <span>📓 生字</span>
+        <span>📓 複習</span>
         <span class="tab-badge" id="vocabCountBadge">0 字</span>
       </button>
     </div>
 
     <!-- TAB 1: ROOTS -->
     <div id="tab-roots">
+      <div id="yesterdayReviewBox"></div>
       <div class="card">
         <div class="controls-row">
           <div>
@@ -805,17 +910,22 @@
       <div class="card" id="quizContainer"></div>
     </div>
 
-    <!-- TAB 5: VOCAB -->
+    <!-- TAB 5: VOCAB & REVIEW -->
     <div id="tab-vocab" class="hidden">
       <div class="card">
         <div class="section-title">
-          <span>📓 我的永久生字本</span>
+          <span>📓 生字本 × 翻牌複習中心</span>
           <span style="font-size:0.8rem;color:#64748b;font-weight:600;">自動儲存於本機</span>
         </div>
         <div class="filter-row">
+          <button class="filter-pill active" id="modeListBtn" onclick="setVocabViewMode('list')">📋 清單檢視</button>
+          <button class="filter-pill" id="modeCardBtn" onclick="setVocabViewMode('flashcard')">🗂️ 翻牌複習</button>
+        </div>
+        <div class="filter-row" id="vocabFilterRow">
           <button class="filter-pill active" id="filterReviewBtn" onclick="setVocabFilter('review')">待複習單字</button>
           <button class="filter-pill" id="filterAllBtn" onclick="setVocabFilter('all')">全部收藏</button>
         </div>
+        <div id="vocabQuickQuizArea"></div>
         <div id="vocabListArea"></div>
       </div>
     </div>
@@ -1138,7 +1248,7 @@
     ];
 
     // ==========================================
-    // 4. STATE & STORAGE
+    // 4. STATE & STORAGE (PRESERVES SAVED VOCAB)
     // ==========================================
     const START_DATE_STR = "2026-12-16";
     const ALLOWED_VOICES = ["Samantha", "Karen", "Moira", "Rishi"];
@@ -1146,12 +1256,16 @@
     let state = {
       activeTab: "roots",
       currentDay: 1,
+      showYesterdayReview: false,
       currentNewsIdx: 0,
       showFullZh: false,
       rate: parseFloat(localStorage.getItem("adult_en_rate")) || 0.62,
       selectedVoiceName: localStorage.getItem("adult_en_voice") || "Samantha",
       vocab: JSON.parse(localStorage.getItem("adult_en_vocab_v2") || "[]"),
       vocabFilter: "review",
+      vocabViewMode: "list",
+      flashcardIdx: 0,
+      flashcardFlipped: false,
       scenarioIdx: 0,
       chatHistory: [],
       turnStep: 0,
@@ -1304,9 +1418,9 @@
       return `
         <div class="speed-pair">
           <button class="spd-btn${extraClass}${activeSlow}" data-rate="0.62"
-            onclick="speakText('${escaped}', 0.62, ${isCnn}, ${sentenceCount})">🐢 0.62x</button>
+            onclick="event.stopPropagation(); speakText('${escaped}', 0.62, ${isCnn}, ${sentenceCount})">🐢 0.62x</button>
           <button class="spd-btn${extraClass}${activeFast}" data-rate="1.05"
-            onclick="speakText('${escaped}', 1.05, ${isCnn}, ${sentenceCount})">⚡ 1.05x</button>
+            onclick="event.stopPropagation(); speakText('${escaped}', 1.05, ${isCnn}, ${sentenceCount})">⚡ 1.05x</button>
         </div>
       `;
     }
@@ -1378,8 +1492,37 @@
 
     function setVocabFilter(filter) {
       state.vocabFilter = filter;
+      state.flashcardIdx = 0;
+      state.flashcardFlipped = false;
       document.getElementById("filterReviewBtn").classList.toggle("active", filter === "review");
       document.getElementById("filterAllBtn").classList.toggle("active", filter === "all");
+      renderVocab();
+    }
+
+    function setVocabViewMode(mode) {
+      state.vocabViewMode = mode;
+      state.flashcardIdx = 0;
+      state.flashcardFlipped = false;
+      document.getElementById("modeListBtn").classList.toggle("active", mode === "list");
+      document.getElementById("modeCardBtn").classList.toggle("active", mode === "flashcard");
+      renderVocab();
+    }
+
+    function flipFlashcard() {
+      state.flashcardFlipped = !state.flashcardFlipped;
+      renderVocab();
+    }
+
+    function flashcardNext(markMastered, word) {
+      stopSpeech();
+      if (markMastered && word) {
+        const item = state.vocab.find(v => v.word.toLowerCase() === word.toLowerCase());
+        if (item) item.mastered = true;
+        saveVocabStorage();
+      } else {
+        state.flashcardIdx++;
+      }
+      state.flashcardFlipped = false;
       renderVocab();
     }
 
@@ -1399,7 +1542,7 @@
       if (tabName === "roots") renderRoots();
       if (tabName === "news") renderNews();
       if (tabName === "chat") renderRoleplay();
-      if (tabName === "quiz") startQuiz();
+      if (tabName === "quiz") startQuiz("mixed");
       if (tabName === "vocab") renderVocab();
     }
 
@@ -1414,6 +1557,12 @@
     function changeDay(dayVal) {
       stopSpeech();
       state.currentDay = parseInt(dayVal, 10);
+      state.showYesterdayReview = false;
+      renderRoots();
+    }
+
+    function toggleYesterdayReview() {
+      state.showYesterdayReview = !state.showYesterdayReview;
       renderRoots();
     }
 
@@ -1422,6 +1571,42 @@
       document.getElementById("headerDayBadge").textContent = `Day ${dayData.day} / 10`;
       document.getElementById("tabDayHint").textContent = `Day ${dayData.day}`;
       document.getElementById("daySelect").value = dayData.day;
+
+      // Yesterday Review Banner (shows for Day 2~10)
+      const yBox = document.getElementById("yesterdayReviewBox");
+      if (dayData.day > 1) {
+        const prevData = CURRICULUM.find(d => d.day === dayData.day - 1);
+        yBox.innerHTML = `
+          <div class="review-card-banner">
+            <div class="review-banner-header" onclick="toggleYesterdayReview()">
+              <span class="review-banner-title">⏪ 昨日詞根快閃複習：Day ${prevData.day}（${prevData.root} ＝ ${prevData.meaning}）</span>
+              <span style="font-size:0.8rem;font-weight:700;color:#b45309;">${state.showYesterdayReview ? "收合 ▲" : "展開 ▼"}</span>
+            </div>
+            ${
+              state.showYesterdayReview
+                ? prevData.words
+                    .map(
+                      w => `
+                      <div class="review-mini-item">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <div>
+                            <b style="color:#1e3a8a;font-size:1rem;">${w.word}</b>
+                            <span style="font-size:0.82rem;color:#64748b;">${w.ipa}</span>
+                            <span style="font-size:0.88rem;color:#0f172a;font-weight:700;margin-left:6px;">${w.zh}</span>
+                          </div>
+                          ${renderDualSpeedButtons(w.word, false, 0)}
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+                : ""
+            }
+          </div>
+        `;
+      } else {
+        yBox.innerHTML = "";
+      }
 
       document.getElementById("rootBanner").innerHTML = `
         <div class="root-tag">今日核心詞根（Day ${dayData.day}）</div>
@@ -1511,7 +1696,7 @@
             ${state.showFullZh ? `<div class="full-zh-text">${fullZh}</div>` : ""}
           </div>
 
-          <div class="section-title" style="margin-top:14px;">🔍 逐句分段精讀（國小低年級 4～6 字超短句）</div>
+          <div class="section-title" style="margin-top:14px;">🔍 逐句分段精讀（4～6 字超短句）</div>
           ${article.sentences
             .map(
               (s, idx) => `
@@ -1681,7 +1866,6 @@
         <div class="card">
           ${historyHtml}
 
-          <!-- Current Teacher Prompt -->
           <div class="chat-bubble-teacher">
             <div class="role-tag">
               <span>👩‍🏫 ${currentTurn.speaker}（第 ${state.turnStep + 1} / ${scenario.turns.length} 輪）</span>
@@ -1744,19 +1928,19 @@
     }
 
     // ==========================================
-    // 9. QUIZ ENGINE (Fixed 10 Questions)
+    // 9. QUIZ ENGINE (Mixed 10Q + Review-Only Mode)
     // ==========================================
     let quizState = {
+      mode: "mixed",
       questions: [],
       currentIndex: 0,
       score: 0,
       answered: false
     };
 
-    function buildQuestionPool() {
+    function buildAllPool() {
       const pool = [];
       const dayData = CURRICULUM.find(d => d.day === state.currentDay) || CURRICULUM[0];
-
       dayData.words.forEach(w => pool.push(w));
 
       NEWS_ARTICLES.forEach(n => {
@@ -1789,10 +1973,24 @@
       return copy;
     }
 
-    function startQuiz() {
+    function launchReviewQuizFromVocab() {
+      switchTab("quiz");
+      startQuiz("review");
+    }
+
+    function startQuiz(mode = "mixed") {
       stopSpeech();
-      const allPool = buildQuestionPool();
-      const selected = shuffleArray(allPool).slice(0, 10);
+      quizState.mode = mode;
+      const allPool = buildAllPool();
+      const reviewWords = state.vocab.filter(v => !v.mastered);
+
+      let selected = [];
+      if (mode === "review" && reviewWords.length > 0) {
+        selected = shuffleArray(reviewWords).slice(0, 10);
+      } else {
+        quizState.mode = "mixed";
+        selected = shuffleArray(allPool).slice(0, 10);
+      }
 
       quizState.questions = selected.map((target, idx) => {
         const distractors = shuffleArray(
@@ -1812,17 +2010,28 @@
     function renderQuizQuestion() {
       const container = document.getElementById("quizContainer");
       const total = quizState.questions.length;
+      const reviewCount = state.vocab.filter(v => !v.mastered).length;
+
+      const modeBar = `
+        <div class="filter-row" style="margin-bottom:12px;">
+          <button class="filter-pill ${quizState.mode === "mixed" ? "active" : ""}" onclick="startQuiz('mixed')">🎯 綜合 10 題</button>
+          <button class="filter-pill ${quizState.mode === "review" ? "active" : ""}" onclick="startQuiz('review')" ${reviewCount === 0 ? "disabled style='opacity:0.5;'" : ""}>
+            🔄 只測待複習 (${reviewCount})
+          </button>
+        </div>
+      `;
 
       if (quizState.currentIndex >= total) {
         container.innerHTML = `
+          ${modeBar}
           <div style="text-align:center;padding:16px 6px;">
             <div style="font-size:2.4rem;margin-bottom:6px;">🎉</div>
-            <div class="section-title" style="justify-content:center;font-size:1.25rem;">10 題測驗完成！</div>
+            <div class="section-title" style="justify-content:center;font-size:1.25rem;">${quizState.mode === "review" ? "待複習單字測驗完成！" : "10 題測驗完成！"}</div>
             <div style="font-size:1.1rem;font-weight:800;color:var(--accent);margin:8px 0;">
               本次得分：${quizState.score} / ${total} 題
             </div>
-            <div class="muted-note">答錯的單字已自動加入「📓 生字本」待複習清單。</div>
-            <button class="primary-action-btn" onclick="startQuiz()">🔄 再測驗一回合（10 題）</button>
+            <div class="muted-note">答錯的單字已自動加入「📓 複習」待複習清單。</div>
+            <button class="primary-action-btn" onclick="startQuiz('${quizState.mode}')">🔄 再測驗一回合</button>
           </div>
         `;
         return;
@@ -1832,8 +2041,9 @@
       const pct = Math.round((quizState.currentIndex / total) * 100);
 
       container.innerHTML = `
+        ${modeBar}
         <div class="quiz-progress">
-          <span>🎯 第 ${quizState.currentIndex + 1} / ${total} 題</span>
+          <span>${quizState.mode === "review" ? "🔄 複習測驗" : "🎯 綜合測驗"} 第 ${quizState.currentIndex + 1} / ${total} 題</span>
           <span>目前得分：${quizState.score}</span>
         </div>
         <div class="progress-bar-bg">
@@ -1917,23 +2127,85 @@
     }
 
     // ==========================================
-    // 10. VOCABULARY BANK RENDERER
+    // 10. VOCABULARY BANK & FLASHCARD REVIEW
     // ==========================================
     function renderVocab() {
       const area = document.getElementById("vocabListArea");
+      const quickQuizArea = document.getElementById("vocabQuickQuizArea");
       const list =
         state.vocabFilter === "review"
           ? state.vocab.filter(v => !v.mastered)
           : state.vocab;
+
+      const reviewCount = state.vocab.filter(v => !v.mastered).length;
+      if (reviewCount > 0) {
+        quickQuizArea.innerHTML = `
+          <button class="secondary-action-btn" style="margin-bottom:12px;" onclick="launchReviewQuizFromVocab()">
+            🎯 開始「待複習單字」專屬測驗（共 ${reviewCount} 字）
+          </button>
+        `;
+      } else {
+        quickQuizArea.innerHTML = "";
+      }
 
       if (list.length === 0) {
         area.innerHTML = `
           <div class="muted-note" style="padding:18px 0;text-align:center;">
             ${
               state.vocabFilter === "review"
-                ? "目前沒有待複習的單字，太棒了！可點擊單字卡片上的「☆ 生字本」加入收藏。"
+                ? "目前沒有待複習的單字，太棒了！可點擊單字卡片上的「☆ 生字本」加入收藏，或切換「全部收藏」。"
                 : "生字本目前是空的。"
             }
+          </div>
+        `;
+        return;
+      }
+
+      if (state.vocabViewMode === "flashcard") {
+        if (state.flashcardIdx >= list.length) {
+          area.innerHTML = `
+            <div style="text-align:center;padding:20px 8px;background:#ecfdf5;border-radius:14px;">
+              <div style="font-size:2rem;">🌟</div>
+              <div style="font-weight:800;color:#065f46;margin:6px 0;">這輪翻牌複習完成了！</div>
+              <button class="primary-action-btn" onclick="state.flashcardIdx=0;state.flashcardFlipped=false;renderVocab();">🔄 再複習一次</button>
+            </div>
+          `;
+          return;
+        }
+
+        const card = list[state.flashcardIdx];
+        const safeWord = card.word.replace(/'/g, "\\'");
+        area.innerHTML = `
+          <div style="text-align:center;font-size:0.82rem;font-weight:700;color:#64748b;margin-bottom:4px;">
+            翻牌進度：${state.flashcardIdx + 1} / ${list.length}
+          </div>
+          <div class="flashcard-box" onclick="flipFlashcard()">
+            ${
+              !state.flashcardFlipped
+                ? `
+                  <div class="flashcard-word">${card.word}</div>
+                  <div class="ipa">${card.pos || ""} ${card.ipa || ""}</div>
+                  ${renderDualSpeedButtons(card.word, false, 0)}
+                  <div class="flashcard-hint">👆 點擊卡片翻面看中文意思與例句</div>
+                `
+                : `
+                  <div class="flashcard-word" style="font-size:1.35rem;">${card.word}</div>
+                  <div class="meaning" style="margin:6px 0;font-size:1.25rem;color:#0f172a;">${card.zh}</div>
+                  ${
+                    card.en
+                      ? `<div class="example-box" style="text-align:left;width:100%;margin-top:8px;">
+                          <div class="example-en" style="font-size:0.9rem;">${card.en}</div>
+                          ${renderDualSpeedButtons(card.en, false, 0)}
+                          <div class="example-zh">${card.enZh || ""}</div>
+                        </div>`
+                      : ""
+                  }
+                `
+            }
+          </div>
+          <div class="flashcard-actions">
+            <button class="btn-outline-amber" onclick="flashcardNext(false, '${safeWord}')">🔁 再複習一次</button>
+            <button class="btn-solid-green" onclick="flashcardNext(true, '${safeWord}')">✔ 已熟練</button>
           </div>
         `;
         return;
