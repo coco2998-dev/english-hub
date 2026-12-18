@@ -12,6 +12,8 @@
       --primary-light: #eff6ff;
       --accent: #0f766e;
       --accent-light: #f0fdfa;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
       --danger: #dc2626;
       --danger-light: #fef2f2;
       --text: #1e293b;
@@ -117,14 +119,14 @@
       background: #fff;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px env(safe-area-inset-bottom, 6px);
     }
     .tab-btn {
       border: none;
       background: none;
-      padding: 6px 4px;
-      font-size: 0.76rem;
+      padding: 6px 2px;
+      font-size: 0.72rem;
       color: var(--muted);
       display: flex;
       flex-direction: column;
@@ -158,6 +160,7 @@
       margin-bottom: 8px;
     }
     .badge.green { background: var(--accent-light); color: var(--accent); }
+    .badge.amber { background: var(--warning-light); color: var(--warning); }
     .badge.red { background: var(--danger-light); color: var(--danger); }
 
     .day-pills {
@@ -205,7 +208,6 @@
     }
     .example-zh { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
 
-    /* 同義詞 / 反義詞 膠囊互動標籤 */
     .rel-row {
       margin-top: 8px;
       display: flex;
@@ -242,7 +244,6 @@
       align-items: center;
       gap: 4px;
     }
-    .chip-speak:active { opacity: 0.65; }
     .chip-add {
       border: none;
       border-left: 1px solid rgba(0,0,0,0.08);
@@ -254,7 +255,6 @@
       font-weight: 700;
       line-height: 1;
     }
-    .chip-add:hover { background: #fff; }
 
     .btn {
       border: 1px solid var(--border);
@@ -299,7 +299,35 @@
       font-size: 0.95rem;
       outline: none;
     }
-    .search-bar input:focus { border-color: var(--primary); }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .quiz-option.correct { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .quiz-option.wrong { background: var(--danger-light); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+
+    .progress-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
 
     .toast {
       position: fixed;
@@ -359,23 +387,21 @@
 <div id="toast" class="toast"></div>
 
 <main>
-  <!-- 1. 詞根 10 天循環 -->
+  <!-- 1. 詞根 10 天循環（清爽無冗餘計畫卡片） -->
   <section id="tab-roots" class="section active">
     <div class="helper-text">
-      💡 同義詞／反義詞：點字直接發音 <code>🔊</code>，點旁邊 <code>+</code> 查詢並加入生字本。
-    </div>
-    <div id="root-plan-card" class="card" style="padding: 12px 14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <span style="font-weight:700; font-size:0.95rem; color:var(--primary);">📅 10 天詞根複習計畫</span>
-        <span id="plan-progress-badge" class="badge" style="margin:0;">進度：Day 3 / 10</span>
-      </div>
-      <div id="root-plan-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; font-size:0.8rem;"></div>
+      💡 同義／反義詞皆採「同詞性、可替換、語意等價」篩選；點字發音 <code>🔊</code>，點 <code>+</code> 加入生字本。
     </div>
     <div id="day-pills" class="day-pills"></div>
     <div id="roots-container"></div>
   </section>
 
-  <!-- 2. 每日新聞 -->
+  <!-- 2. 智慧混合測驗（12題） -->
+  <section id="tab-quiz" class="section">
+    <div id="quiz-container"></div>
+  </section>
+
+  <!-- 3. 每日新聞 -->
   <section id="tab-news" class="section">
     <div class="card">
       <div class="badge" id="news-date-badge">每日精選國際新聞</div>
@@ -384,13 +410,13 @@
     </div>
   </section>
 
-  <!-- 3. 旅遊對話 -->
+  <!-- 4. 旅遊對話 -->
   <section id="tab-travel" class="section">
     <div id="travel-pills" class="day-pills"></div>
     <div id="travel-container"></div>
   </section>
 
-  <!-- 4. 個人生字本 -->
+  <!-- 5. 個人生字本 -->
   <section id="tab-vocab" class="section">
     <div class="card">
       <div class="search-bar">
@@ -412,6 +438,7 @@
 
 <nav class="tabs">
   <button class="tab-btn active" data-tab="tab-roots"><span class="icon">🧩</span><span>詞根</span></button>
+  <button class="tab-btn" data-tab="tab-quiz"><span class="icon">🎯</span><span>測驗</span></button>
   <button class="tab-btn" data-tab="tab-news"><span class="icon">📰</span><span>新聞</span></button>
   <button class="tab-btn" data-tab="tab-travel"><span class="icon">✈️</span><span>對話</span></button>
   <button class="tab-btn" data-tab="tab-vocab"><span class="icon">📒</span><span>生字本</span></button>
@@ -421,10 +448,9 @@
   // ====== 基本設定 ======
   const STORAGE_KEY = "adult_english_vocab_v1";
   const VOICE_STORAGE_KEY = "adult_english_voice_uri";
-  const CYCLE_START_DATE = "2026-12-16"; // 第一天基準日
+  const CYCLE_START_DATE = "2026-12-18"; // 今天為第一天 (Day 1)
   let speechRate = 1.0;
 
-  // 顯示今日日期
   const todayObj = new Date();
   document.getElementById("news-date-badge").textContent =
     `${todayObj.getFullYear()}/${String(todayObj.getMonth() + 1).padStart(2, "0")}/${String(todayObj.getDate()).padStart(2, "0")} 精選國際新聞`;
@@ -437,6 +463,10 @@
     window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
+  function escapeAttr(str) {
+    return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+  }
+
   // ====== 語音清單：只保留指定的 4 個英文聲音 ======
   const ALLOWED_VOICES = [
     { match: /Samantha/i, label: "Samantha (美式女聲)" },
@@ -444,7 +474,6 @@
     { match: /Aaron/i, label: "Aaron (美式男聲)" },
     { match: /Daniel/i, label: "Daniel (英式男聲)" }
   ];
-
   let cachedVoices = [];
 
   function populateVoiceSelect() {
@@ -455,9 +484,7 @@
     const filtered = [];
     for (const target of ALLOWED_VOICES) {
       const found = allVoices.find(v => v.lang.toLowerCase().startsWith("en") && target.match.test(v.name));
-      if (found) {
-        filtered.push({ voice: found, label: target.label });
-      }
+      if (found) filtered.push({ voice: found, label: target.label });
     }
 
     cachedVoices = filtered.length
@@ -489,7 +516,6 @@
     window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
   }
 
-  // 將四位數年份（如 2027）轉成英文唸法，徹底避免 iOS 誤判成中文或念錯
   function convertYearsToSpokenEnglish(text) {
     const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
     const teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
@@ -514,8 +540,7 @@
       return;
     }
     window.speechSynthesis.cancel();
-    const safeText = convertYearsToSpokenEnglish(text);
-    const utter = new SpeechSynthesisUtterance(safeText);
+    const utter = new SpeechSynthesisUtterance(convertYearsToSpokenEnglish(text));
     utter.rate = speechRate;
 
     if (!cachedVoices.length) populateVoiceSelect();
@@ -531,11 +556,9 @@
     } else {
       utter.lang = "en-US";
     }
-
     window.speechSynthesis.speak(utter);
   }
 
-  // 語速切換
   document.querySelectorAll(".speed-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
@@ -545,18 +568,17 @@
     });
   });
 
-  // 分頁切換
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById(btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "tab-quiz" && !quizState.inProgress) renderQuizStart();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
 
-  // 計算今天是第幾天 (2026-12-16 為 Day 1)
   function getTodayCycleDay() {
     const start = new Date(CYCLE_START_DATE + "T00:00:00");
     const now = new Date();
@@ -566,327 +588,104 @@
     return (diffDays % 10) + 1;
   }
 
-  // ====== 詞根 10 天資料（含同義詞與反義詞） ======
+  // ====== 詞根 10 天資料（嚴格語意等價同／反義詞，寧缺勿濫） ======
   const ROOTS_DATA = [
     {
       day: 1, root: "port (拿、運)",
       words: [
-        { word: "export", pos: "v./n.", ipa: "/ˈekspɔːrt/", zh: "出口；輸出", example: "Taiwan exports high-tech chips worldwide.", exampleZh: "台灣向全世界出口高科技晶片。", syn: ["ship", "sell abroad"], ant: ["import"] },
-        { word: "portable", pos: "adj.", ipa: "/ˈpɔːrtəbl/", zh: "便攜的；輕便的", example: "I brought a portable charger for the trip.", exampleZh: "這趟旅行我帶了行動電源。", syn: ["compact", "handheld"], ant: ["stationary", "bulky"] },
-        { word: "supportive", pos: "adj.", ipa: "/səˈpɔːrtɪv/", zh: "支持的；給予幫助的", example: "Her family has always been very supportive.", exampleZh: "她的家人一直都非常支持她。", syn: ["encouraging", "helpful"], ant: ["unsupportive", "critical"] }
+        { word: "export", pos: "v.", ipa: "/ˈekspɔːrt/", zh: "出口；輸出", example: "Taiwan exports high-tech chips worldwide.", exampleZh: "台灣向全世界出口高科技晶片。", syn: [], ant: ["import"] },
+        { word: "portable", pos: "adj.", ipa: "/ˈpɔːrtəbl/", zh: "便攜的；輕便的", example: "I brought a portable charger for the trip.", exampleZh: "這趟旅行我帶了行動電源。", syn: ["lightweight"], ant: ["stationary"] },
+        { word: "supportive", pos: "adj.", ipa: "/səˈpɔːrtɪv/", zh: "支持的；鼓勵的", example: "Her family has always been very supportive.", exampleZh: "她的家人一直都非常支持她。", syn: ["encouraging"], ant: ["unsupportive"] }
       ]
     },
     {
       day: 2, root: "struct (建造、結構)",
       words: [
-        { word: "construct", pos: "v.", ipa: "/kənˈstrʌkt/", zh: "建造；構築", example: "They plan to construct a new library downtown.", exampleZh: "他們計畫在市中心興建一座新圖書館。", syn: ["build", "erect"], ant: ["demolish", "destroy"] },
-        { word: "structure", pos: "n.", ipa: "/ˈstrʌktʃər/", zh: "結構；建築物", example: "The essay has a clear and logical structure.", exampleZh: "這篇文章的結構清晰且有邏輯。", syn: ["framework", "layout"], ant: ["chaos", "disorder"] },
-        { word: "instruct", pos: "v.", ipa: "/ɪnˈstrʌkt/", zh: "指導；指示", example: "The coach instructed us to warm up first.", exampleZh: "教練指導我們先熱身。", syn: ["guide", "teach"], ant: ["mislead", "confuse"] }
+        { word: "construct", pos: "v.", ipa: "/kənˈstrʌkt/", zh: "建造；構築", example: "They plan to construct a new library downtown.", exampleZh: "他們計畫在市中心興建一座新圖書館。", syn: ["build"], ant: ["demolish"] },
+        { word: "structure", pos: "n.", ipa: "/ˈstrʌktʃər/", zh: "結構；架構", example: "The essay has a clear and logical structure.", exampleZh: "這篇文章的結構清晰且有邏輯。", syn: ["framework"], ant: ["disorganization"] },
+        { word: "instruct", pos: "v.", ipa: "/ɪnˈstrʌkt/", zh: "指導；指示", example: "The coach instructed us to warm up first.", exampleZh: "教練指導我們先熱身。", syn: ["direct"], ant: ["mislead"] }
       ]
     },
     {
       day: 3, root: "spect (看)",
       words: [
-        { word: "inspect", pos: "v.", ipa: "/ɪnˈspekt/", zh: "檢查；視察", example: "Customs officers inspect luggage carefully.", exampleZh: "海關人員會仔細檢查行李。", syn: ["examine", "check"], ant: ["ignore", "overlook"] },
-        { word: "perspective", pos: "n.", ipa: "/pərˈspektɪv/", zh: "觀點；視角", example: "Traveling gives you a fresh perspective on life.", exampleZh: "旅行能讓你對生活有全新的視角。", syn: ["viewpoint", "outlook"], ant: ["blindness"] },
-        { word: "respect", pos: "v./n.", ipa: "/rɪˈspekt/", zh: "尊重", example: "Please respect local customs when traveling.", exampleZh: "旅行時請尊重當地習俗。", syn: ["admire", "honor"], ant: ["disrespect", "despise"] }
+        { word: "inspect", pos: "v.", ipa: "/ɪnˈspekt/", zh: "檢查；視察", example: "Customs officers inspect luggage carefully.", exampleZh: "海關人員會仔細檢查行李。", syn: ["examine"], ant: ["overlook"] },
+        { word: "perspective", pos: "n.", ipa: "/pərˈspektɪv/", zh: "觀點；視角", example: "Traveling gives you a fresh perspective on life.", exampleZh: "旅行能讓你對生活有全新的視角。", syn: ["viewpoint"], ant: [] },
+        { word: "respect", pos: "v.", ipa: "/rɪˈspekt/", zh: "尊重", example: "Please respect local customs when traveling.", exampleZh: "旅行時請尊重當地習俗。", syn: ["honor"], ant: ["disrespect"] }
       ]
     },
     {
       day: 4, root: "dict (說)",
       words: [
-        { word: "predict", pos: "v.", ipa: "/prɪˈdɪkt/", zh: "預測", example: "It's hard to predict the weather next week.", exampleZh: "很難預測下週的天氣。", syn: ["forecast", "anticipate"], ant: ["recall"] },
-        { word: "contradict", pos: "v.", ipa: "/ˌkɑːntrəˈdɪkt/", zh: "反駁；與…矛盾", example: "The new data contradicts earlier reports.", exampleZh: "新數據與先前的報告相互矛盾。", syn: ["oppose", "dispute"], ant: ["confirm", "agree"] }
+        { word: "predict", pos: "v.", ipa: "/prɪˈdɪkt/", zh: "預測", example: "It's hard to predict the weather next week.", exampleZh: "很難預測下週的天氣。", syn: ["forecast"], ant: [] },
+        { word: "contradict", pos: "v.", ipa: "/ˌkɑːntrəˈdɪkt/", zh: "反駁；與…矛盾", example: "The new data contradicts earlier reports.", exampleZh: "新數據與先前的報告相互矛盾。", syn: ["dispute"], ant: ["confirm"] }
       ]
     },
     {
       day: 5, root: "form (形狀、形成)",
       words: [
-        { word: "transform", pos: "v.", ipa: "/trænsˈfɔːrm/", zh: "轉變；改造", example: "Consistent practice will transform your English.", exampleZh: "持續練習會大幅改變你的英文能力。", syn: ["convert", "alter"], ant: ["preserve", "maintain"] },
-        { word: "inform", pos: "v.", ipa: "/ɪnˈfɔːrm/", zh: "通知；告知", example: "Please inform us of any changes to your flight.", exampleZh: "航班有任何異動請通知我們。", syn: ["notify", "update"], ant: ["conceal", "withhold"] }
+        { word: "transform", pos: "v.", ipa: "/trænsˈfɔːrm/", zh: "轉變；蛻變", example: "Consistent practice will transform your English.", exampleZh: "持續練習會大幅改變你的英文能力。", syn: ["reshape"], ant: ["preserve"] },
+        { word: "inform", pos: "v.", ipa: "/ɪnˈfɔːrm/", zh: "通知；告知", example: "Please inform us of any changes to your flight.", exampleZh: "航班有任何異動請通知我們。", syn: ["notify"], ant: ["withhold"] }
       ]
     },
     {
       day: 6, root: "press (壓)",
       words: [
-        { word: "express", pos: "v.", ipa: "/ɪkˈspres/", zh: "表達", example: "It's important to express your ideas clearly.", exampleZh: "清楚表達自己的想法很重要。", syn: ["convey", "state"], ant: ["suppress", "hide"] },
-        { word: "impress", pos: "v.", ipa: "/ɪmˈpres/", zh: "留下深刻印象", example: "The polite service really impressed us.", exampleZh: "親切有禮的服務讓我們印象深刻。", syn: ["amaze", "inspire"], ant: ["disappoint", "bore"] }
+        { word: "express", pos: "v.", ipa: "/ɪkˈspres/", zh: "表達", example: "It's important to express your ideas clearly.", exampleZh: "清楚表達自己的想法很重要。", syn: ["convey"], ant: ["suppress"] },
+        { word: "impress", pos: "v.", ipa: "/ɪmˈpres/", zh: "留下深刻印象", example: "The polite service really impressed us.", exampleZh: "親切有禮的服務讓我們印象深刻。", syn: ["amaze"], ant: ["disappoint"] }
       ]
     },
     {
       day: 7, root: "tract (拉、引)",
       words: [
-        { word: "attract", pos: "v.", ipa: "/əˈtrækt/", zh: "吸引", example: "The theme park attracts millions of visitors yearly.", exampleZh: "這座主題樂園每年吸引數百萬遊客。", syn: ["draw", "appeal to"], ant: ["repel", "deter"] },
-        { word: "extract", pos: "v.", ipa: "/ɪkˈstrækt/", zh: "提取；摘錄", example: "I extracted key words from the news article.", exampleZh: "我從新聞文章中提取了關鍵單字。", syn: ["pull out", "obtain"], ant: ["insert", "add"] }
+        { word: "attract", pos: "v.", ipa: "/əˈtrækt/", zh: "吸引", example: "The theme park attracts millions of visitors yearly.", exampleZh: "這座主題樂園每年吸引數百萬遊客。", syn: ["draw"], ant: ["repel"] },
+        { word: "extract", pos: "v.", ipa: "/ɪkˈstrækt/", zh: "提取；抽取", example: "I extracted key words from the news article.", exampleZh: "我從新聞文章中提取了關鍵單字。", syn: [], ant: ["insert"] }
       ]
     },
     {
       day: 8, root: "mit / miss (送)",
       words: [
-        { word: "submit", pos: "v.", ipa: "/səbˈmɪt/", zh: "提交；呈交", example: "Remember to submit your arrival card online.", exampleZh: "記得先在線上提交入境卡。", syn: ["hand in", "file"], ant: ["withdraw"] },
-        { word: "permit", pos: "v./n.", ipa: "/pərˈmɪt/", zh: "允許；許可證", example: "Photography is not permitted inside the museum.", exampleZh: "館內禁止拍照。", syn: ["allow", "authorize"], ant: ["forbid", "prohibit"] }
+        { word: "submit", pos: "v.", ipa: "/səbˈmɪt/", zh: "提交；呈交", example: "Remember to submit your arrival card online.", exampleZh: "記得先在線上提交入境卡。", syn: ["file"], ant: ["withdraw"] },
+        { word: "permit", pos: "v.", ipa: "/pərˈmɪt/", zh: "允許", example: "Photography is not permitted inside the museum.", exampleZh: "館內禁止拍照。", syn: ["allow"], ant: ["prohibit"] }
       ]
     },
     {
       day: 9, root: "duc / duct (引導)",
       words: [
-        { word: "reduce", pos: "v.", ipa: "/rɪˈduːs/", zh: "減少；降低", example: "Ordering half-rice helps reduce carbs.", exampleZh: "點半飯有助於減少碳水化合物攝取。", syn: ["decrease", "lower"], ant: ["increase", "raise"] },
-        { word: "conduct", pos: "v.", ipa: "/kənˈdʌkt/", zh: "進行；執行", example: "They conducted a survey on travel habits.", exampleZh: "他們進行了一項關於旅遊習慣的調查。", syn: ["carry out", "perform"], ant: ["halt", "abandon"] }
+        { word: "reduce", pos: "v.", ipa: "/rɪˈduːs/", zh: "減少；降低", example: "Ordering half-rice helps reduce carbs.", exampleZh: "點半飯有助於減少碳水化合物攝取。", syn: ["cut", "lower"], ant: ["increase"] },
+        { word: "conduct", pos: "v.", ipa: "/kənˈdʌkt/", zh: "進行；執行", example: "They conducted a survey on travel habits.", exampleZh: "他們進行了一項關於旅遊習慣的調查。", syn: ["perform"], ant: ["halt"] }
       ]
     },
     {
       day: 10, root: "vis / vid (看)",
       words: [
-        { word: "visible", pos: "adj.", ipa: "/ˈvɪzəbl/", zh: "看得見的；明顯的", example: "The fireworks are visible from the balcony.", exampleZh: "從陽台可以看到煙火。", syn: ["observable", "clear"], ant: ["invisible", "hidden"] },
-        { word: "revise", pos: "v.", ipa: "/rɪˈvaɪz/", zh: "修訂；複習", example: "Let's revise our travel plan before booking.", exampleZh: "訂票前我們再調整一下旅遊計畫吧。", syn: ["review", "modify"], ant: ["keep", "ignore"] }
+        { word: "visible", pos: "adj.", ipa: "/ˈvɪzəbl/", zh: "看得見的", example: "The fireworks are visible from the balcony.", exampleZh: "從陽台可以看到煙火。", syn: ["observable"], ant: ["invisible"] },
+        { word: "revise", pos: "v.", ipa: "/rɪˈvaɪz/", zh: "修訂；修正", example: "Let's revise our travel plan before booking.", exampleZh: "訂票前我們再調整一下旅遊計畫吧。", syn: ["modify"], ant: ["keep"] }
       ]
     }
   ];
 
-  // ====== 每日 4 大分類國際新聞（含國小程度濃縮報導與中文翻譯） ======
-  const NEWS_FEEDS = [
-    { category: "產業", source: "BBC Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
-    { category: "最新科技", source: "BBC Technology", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
-    { category: "運動", source: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml" },
-    { category: "國際焦點", source: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
-  ];
+  // 同反義詞簡短中文對照（供測驗使用）
+  const REL_ZH_MAP = {
+    import: "進口", lightweight: "輕便的", stationary: "固定的",
+    encouraging: "鼓勵的", unsupportive: "不支持的", build: "建造",
+    demolish: "拆除", framework: "架構", disorganization: "混亂無組織",
+    direct: "指導", mislead: "誤導", examine: "審查；檢查",
+    overlook: "忽略", viewpoint: "觀點", honor: "尊重；敬重",
+    disrespect: "不尊重", forecast: "預報", dispute: "質疑；反駁",
+    confirm: "證實", reshape: "重塑", preserve: "保留；維持",
+    notify: "通知", withhold: "隱瞞；扣留", convey: "傳達",
+    suppress: "壓抑", amaze: "使驚豔", disappoint: "使失望",
+    draw: "吸引", repel: "排斥", insert: "插入",
+    file: "遞交", withdraw: "撤回", allow: "允許",
+    prohibit: "禁止", cut: "削減", lower: "降低",
+    increase: "增加", perform: "執行", halt: "中止",
+    observable: "可觀察到的", invisible: "看不見的", modify: "修改", keep: "保持"
+  };
 
-  const FALLBACK_NEWS = [
-    {
-      category: "產業",
-      source: "BBC Business",
-      title: "Global travel demand continues to rise ahead of the 2027 holiday season.",
-      summary: "More families are booking trips early for 2027. Airlines and hotels are getting ready for many happy visitors.",
-      zh: "越來越多家庭提前預訂 2027 年的旅行。航空公司和飯店正為大量開心出遊的旅客做好準備。"
-    },
-    {
-      category: "最新科技",
-      source: "BBC Technology",
-      title: "Airlines expand self-service check-in kiosks to shorten airport queues for families.",
-      summary: "Airports are adding more easy machines for check-in. Families can print tickets faster and wait in shorter lines.",
-      zh: "機場正增加更多簡單好用的自助報到機。家庭旅客可以更快印出登機證，減少排隊等待的時間。"
-    },
-    {
-      category: "運動",
-      source: "BBC Sport",
-      title: "Community pickleball programs are growing rapidly across Asia as a family-friendly sport.",
-      summary: "Pickleball is fun and easy to learn for kids and parents. Many parks now have new courts for families to play together.",
-      zh: "匹克球對小孩和爸媽來說都很有趣又好學。現在許多公園都新增了球場，讓全家人可以一起玩。"
-    },
-    {
-      category: "國際焦點",
-      source: "BBC World",
-      title: "Nutritionists recommend high-protein whole foods over processed snacks for growing children.",
-      summary: "Doctors say fresh food like eggs, fruit, and vegetables helps kids grow strong. It is healthier than sweet snacks.",
-      zh: "醫生說雞蛋、水果和蔬菜等新鮮原型食物能幫助孩子長得強壯，比甜食點心更健康。"
-    }
-  ];
-
-  function stripHtml(html) {
-    const tmp = document.createElement("div");
-    tmp.innerHTML = html || "";
-    return (tmp.textContent || tmp.innerText || "").trim();
-  }
-
-  async function translateToZh(text) {
-    try {
-      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=en|zh-TW`);
-      if (res.ok) {
-        const data = await res.json();
-        return data?.responseData?.translatedText || "";
-      }
-    } catch {}
-    return "";
-  }
-
-  async function renderNews() {
-    const container = document.getElementById("news-container");
-    container.innerHTML = `<div class="helper-text">正在抓取最新國際報導...</div>`;
-
-    const results = [];
-    for (const feed of NEWS_FEEDS) {
-      try {
-        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
-        const res = await fetch(apiUrl);
-        if (res.ok) {
-          const data = await res.json();
-          const latest = data.items && data.items[0];
-          if (latest && latest.title) {
-            const cleanTitle = latest.title.trim();
-            const cleanSummary = stripHtml(latest.description || latest.content || "").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
-            const zh = await translateToZh(cleanSummary || cleanTitle);
-            results.push({
-              category: feed.category,
-              source: feed.source,
-              title: cleanTitle,
-              summary: cleanSummary || cleanTitle,
-              zh: zh || "（點擊單字可查詢中文與加入生字本）",
-              link: latest.link || ""
-            });
-            continue;
-          }
-        }
-      } catch {}
-      const fb = FALLBACK_NEWS.find(f => f.category === feed.category);
-      if (fb) results.push(fb);
-    }
-
-    container.innerHTML = results.map(n => `
-      <div style="padding:14px 0; border-bottom:1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-          <span class="badge green" style="margin:0;">${n.category}</span>
-          <span style="font-size:0.78rem; color:var(--muted);">來源：${n.source}</span>
-        </div>
-        <div style="font-size:1rem; font-weight:700; margin-bottom:6px;">${makeClickableSentence(n.title)}</div>
-        <div class="example-box" style="margin:6px 0 8px;">
-          <div style="font-size:0.9rem;">${makeClickableSentence(n.summary)}</div>
-          <div class="example-zh">${n.zh}</div>
-        </div>
-        <div class="btn-row">
-          <button class="btn" onclick="speakText('${escapeAttr(n.title)}')">🔊 朗讀標題</button>
-          <button class="btn primary" onclick="speakText('${escapeAttr(n.summary)}')">🔊 朗讀內文</button>
-          ${n.link ? `<a class="btn" href="${escapeAttr(n.link)}" target="_blank" rel="noopener" style="text-decoration:none;">閱讀原文 ↗</a>` : ""}
-        </div>
-      </div>
-    `).join("");
-  }
-
-  // ====== 旅遊對話（每天自動輪換一則） ======
-  const TRAVEL_DATA = [
-    {
-      scene: "機場報到",
-      lines: [
-        { role: "You", en: "Hi, we would like to check in for our flight. Two adults and one child.", zh: "你好，我們要辦理登機報到，兩位大人和一位小孩。" },
-        { role: "Staff", en: "May I see your passports and booking confirmation, please?", zh: "可以請您出示護照和訂位確認單嗎？" },
-        { role: "You", en: "Here you go. Could we sit together near the window?", zh: "給您。請問我們可以一起坐靠窗的位置嗎？" }
-      ]
-    },
-    {
-      scene: "餐廳點餐",
-      lines: [
-        { role: "Staff", en: "Welcome! How many people in your party today?", zh: "歡迎光臨！請問今天幾位用餐呢？" },
-        { role: "You", en: "Two adults and one kid, please. Do you have a kids' menu?", zh: "兩位大人一位小孩，謝謝。請問有兒童菜單嗎？" },
-        { role: "You", en: "I'd like to order the kids' beef burger meal, and warm water, please.", zh: "我要點一份兒童牛肉漢堡套餐，另外請給我們溫水。" }
-      ]
-    },
-    {
-      scene: "飯店入住",
-      lines: [
-        { role: "You", en: "Hello, we have a reservation under Hung for three nights.", zh: "你好，我們有訂房，姓洪，住三晚。" },
-        { role: "Staff", en: "Welcome! Breakfast is served from 6:30 to 10:00 AM on the second floor.", zh: "歡迎！早餐時間是早上 6:30 到 10:00，在二樓供應。" },
-        { role: "You", en: "Could we have an extra pillow and a bottle of water, please?", zh: "請問可以多給我們一顆枕頭和一瓶水嗎？" }
-      ]
-    },
-    {
-      scene: "海關入境",
-      lines: [
-        { role: "Staff", en: "What is the purpose of your visit?", zh: "請問您這次來訪的目的是什麼？" },
-        { role: "You", en: "We are here for a family vacation for five days.", zh: "我們是來家族旅遊的，預計停留五天。" },
-        { role: "Staff", en: "Enjoy your stay!", zh: "祝您旅途愉快！" }
-      ]
-    },
-    {
-      scene: "咖啡廳點餐",
-      lines: [
-        { role: "Staff", en: "Hi there! What can I get for you today?", zh: "你好！今天想點什麼呢？" },
-        { role: "You", en: "I'd like an iced latte, sugar-free, no ice please.", zh: "我要一杯冰拿鐵，無糖去冰，謝謝。" },
-        { role: "Staff", en: "Got it! For here or to go?", zh: "好的！請問內用還是外帶？" }
-      ]
-    },
-    {
-      scene: "商店退稅",
-      lines: [
-        { role: "You", en: "Excuse me, do you offer tax-free shopping here?", zh: "不好意思，請問這裡有提供退稅服務嗎？" },
-        { role: "Staff", en: "Yes, for purchases over the minimum amount. May I see your passport?", zh: "有的，消費滿門檻即可。可以看一下您的護照嗎？" },
-        { role: "You", en: "Sure, here it is. Thank you!", zh: "當然，給您。謝謝！" }
-      ]
-    }
-  ];
-
-  let currentSceneIndex = (() => {
-    const start = new Date(CYCLE_START_DATE + "T00:00:00");
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
-    return ((diff >= 0 ? diff : 0) % TRAVEL_DATA.length);
-  })();
-
-  // ====== 語音辨識：聽你講英文並比對正確度 ======
-  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let activeRecognition = null;
-
-  function calcMatchRate(target, spoken) {
-    const clean = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
-    const tWords = clean(target);
-    const sSet = new Set(clean(spoken));
-    if (!tWords.length) return 0;
-    const hit = tWords.filter(w => sSet.has(w)).length;
-    return Math.round((hit / tWords.length) * 100);
-  }
-
-  function startListening(lineIndex, targetText) {
-    const resultEl = document.getElementById(`asr-result-${lineIndex}`);
-    const btnEl = document.getElementById(`asr-btn-${lineIndex}`);
-
-    if (!SpeechRecognitionAPI) {
-      showToast("此瀏覽器不支援語音辨識，建議使用 iOS Safari 或 Chrome");
-      if (resultEl) {
-        resultEl.style.display = "block";
-        resultEl.innerHTML = `<span style="color:var(--danger);">此瀏覽器不支援麥克風辨識。</span>`;
-      }
-      return;
-    }
-
-    if (activeRecognition) {
-      activeRecognition.stop();
-      activeRecognition = null;
-    }
-
-    const recognition = new SpeechRecognitionAPI();
-    recognition.lang = "en-US";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    activeRecognition = recognition;
-
-    if (btnEl) btnEl.textContent = "⏹ 正在聽你說...";
-    if (resultEl) {
-      resultEl.style.display = "block";
-      resultEl.innerHTML = `<span style="color:var(--primary);">🎤 請對著麥克風念出上面的英文句子...</span>`;
-    }
-
-    recognition.onresult = (event) => {
-      const spoken = event.results[0][0].transcript || "";
-      const rate = calcMatchRate(targetText, spoken);
-      const color = rate >= 80 ? "var(--accent)" : (rate >= 50 ? "#d97706" : "var(--danger)");
-      const badge = rate >= 80 ? "很棒！" : (rate >= 50 ? "不錯，再試一次更清楚" : "可以放慢語速再試一次");
-
-      if (resultEl) {
-        resultEl.innerHTML = `
-          <div><strong>你說的是：</strong>${spoken}</div>
-          <div style="margin-top:4px; color:${color}; font-weight:700;">
-            🎯 相似度：${rate}%（${badge}）
-          </div>
-        `;
-      }
-    };
-
-    recognition.onerror = (event) => {
-      if (resultEl) {
-        resultEl.innerHTML = `<span style="color:var(--danger);">收音失敗（${event.error}），請確認已允許麥克風權限。</span>`;
-      }
-    };
-
-    recognition.onend = () => {
-      if (btnEl) btnEl.textContent = "🎤 換我說";
-      activeRecognition = null;
-    };
-
-    recognition.start();
-  }
-
-  // ====== 生字本管理（完整保留 adult_english_vocab_v1＋自動補齊例句） ======
+  // ====== 生字本管理（含弱點追蹤 & 自動補齊例句） ======
   function findInRootsData(targetWord) {
-    const wLower = targetWord.toLowerCase();
+    const wLower = (targetWord || "").toLowerCase();
     for (const dayObj of ROOTS_DATA) {
       const found = dayObj.words.find(item => item.word.toLowerCase() === wLower);
       if (found) {
@@ -924,6 +723,9 @@
                     zh: item.zh || item.meaning || item.translation || "（舊版資料）",
                     example: item.example || item.sentence || "",
                     exampleZh: item.exampleZh || "",
+                    wrongCount: item.wrongCount || 0,
+                    streak: item.streak || 0,
+                    lastTested: item.lastTested || null,
                     addedAt: item.addedAt || new Date().toISOString()
                   });
                   knownWords.add(w.toLowerCase());
@@ -934,10 +736,7 @@
           } catch {}
         }
       }
-
-      if (merged) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
-      }
+      if (merged) localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
     } catch {}
   }
 
@@ -955,23 +754,64 @@
           updated = true;
         }
       }
+      if (typeof item.wrongCount !== "number") { item.wrongCount = 0; updated = true; }
+      if (typeof item.streak !== "number") { item.streak = 0; updated = true; }
     }
-    if (updated) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
+    if (updated) localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   }
 
   function loadVocab() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    } catch {
-      return [];
-    }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    catch { return []; }
   }
 
   function saveVocab(list) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     renderVocab();
+  }
+
+  function recordQuizResultToVocab(wordObj, isCorrect) {
+    const wLower = (wordObj.word || "").toLowerCase();
+    if (!wLower) return;
+    const list = loadVocab();
+    let existing = list.find(i => (i.word || "").toLowerCase() === wLower);
+    const preset = findInRootsData(wLower);
+
+    if (existing) {
+      existing.lastTested = new Date().toISOString();
+      if (isCorrect) {
+        existing.streak = (existing.streak || 0) + 1;
+      } else {
+        existing.wrongCount = (existing.wrongCount || 0) + 1;
+        existing.streak = 0;
+      }
+      saveVocab(list);
+    } else if (!isCorrect) {
+      // 答錯自動收進生字本！
+      list.unshift({
+        word: wordObj.word,
+        ipa: wordObj.ipa || (preset?.ipa || ""),
+        zh: wordObj.zh || (preset?.zh || REL_ZH_MAP[wLower] || ""),
+        example: wordObj.example || (preset?.example || ""),
+        exampleZh: wordObj.exampleZh || (preset?.exampleZh || ""),
+        wrongCount: 1,
+        streak: 0,
+        lastTested: new Date().toISOString(),
+        addedAt: new Date().toISOString()
+      });
+      saveVocab(list);
+    }
+  }
+
+  async function translateToZh(text) {
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=en|zh-TW`);
+      if (res.ok) {
+        const data = await res.json();
+        return data?.responseData?.translatedText || "";
+      }
+    } catch {}
+    return "";
   }
 
   async function lookupAndAddWord(rawWord) {
@@ -983,7 +823,7 @@
     const localPreset = findInRootsData(word);
 
     if (existing) {
-      if (!existing.example && localPreset && localPreset.example) {
+      if (!existing.example && localPreset?.example) {
         existing.example = localPreset.example;
         existing.exampleZh = localPreset.exampleZh;
         existing.ipa = existing.ipa || localPreset.ipa;
@@ -997,9 +837,8 @@
     }
 
     showToast(`正在查詢「${word}」...`);
-
     let ipa = localPreset ? localPreset.ipa : "";
-    let zh = localPreset ? localPreset.zh : "";
+    let zh = localPreset ? localPreset.zh : (REL_ZH_MAP[word] || "");
     let example = localPreset ? localPreset.example : "";
     let exampleZh = localPreset ? localPreset.exampleZh : "";
 
@@ -1013,10 +852,7 @@
           if (!example) {
             for (const m of entry.meanings || []) {
               const defWithEx = (m.definitions || []).find(d => d.example);
-              if (defWithEx) {
-                example = defWithEx.example;
-                break;
-              }
+              if (defWithEx) { example = defWithEx.example; break; }
             }
             if (!example && entry.meanings?.[0]?.definitions?.[0]?.definition) {
               example = entry.meanings[0].definitions[0].definition;
@@ -1029,23 +865,23 @@
     if (!zh) zh = await translateToZh(word);
     if (example && !exampleZh) exampleZh = await translateToZh(example);
 
-    const newItem = {
+    list.unshift({
       word,
       ipa: ipa || "",
       zh: zh || "（可手動補充中文）",
       example: example || "",
       exampleZh: exampleZh || "",
+      wrongCount: 0,
+      streak: 0,
+      lastTested: null,
       addedAt: new Date().toISOString()
-    };
-
-    list.unshift(newItem);
+    });
     saveVocab(list);
     showToast(`已加入生字本：${word}`);
   }
 
   function removeVocab(word) {
-    const list = loadVocab().filter(item => item.word !== word);
-    saveVocab(list);
+    saveVocab(loadVocab().filter(item => item.word !== word));
     showToast(`已移除：${word}`);
   }
 
@@ -1055,76 +891,47 @@
     const container = document.getElementById("vocab-list");
 
     if (!list.length) {
-      container.innerHTML = `<div class="empty">生字本目前是空的。<br>點擊詞根的同/反義詞「+」或新聞單字即可快速加入。</div>`;
+      container.innerHTML = `<div class="empty">生字本目前是空的。<br>點擊詞根「+」或測驗答錯都會自動收錄進這裡。</div>`;
       return;
     }
 
-    container.innerHTML = list.map(item => `
-      <div class="card">
-        <div class="word-header">
-          <div>
-            <div class="word-title">${item.word}</div>
-            <div class="word-meta">${item.ipa || ""}</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn" onclick="speakText('${escapeAttr(item.word)}')">🔊 發音</button>
-            <button class="btn danger" onclick="removeVocab('${escapeAttr(item.word)}')">刪除</button>
-          </div>
-        </div>
-        <div class="word-zh">${item.zh || ""}</div>
-        ${item.example ? `
-          <div class="example-box">
-            <div>${item.example}</div>
-            ${item.exampleZh ? `<div class="example-zh">${item.exampleZh}</div>` : ""}
-            <button class="btn" style="margin-top:6px;padding:3px 8px;font-size:0.78rem;" onclick="speakText('${escapeAttr(item.example)}')">🔊 念例句</button>
-          </div>
-        ` : `
-          <div class="helper-text" style="margin-top:6px;">
-            （尚無例句，<button class="btn" style="padding:2px 8px;font-size:0.75rem;" onclick="lookupAndAddWord('${escapeAttr(item.word)}')">重新查詢補上</button>）
-          </div>
-        `}
-      </div>
-    `).join("");
-  }
-
-  function escapeAttr(str) {
-    return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  }
-
-  // ====== 渲染：詞根 10 天循環與複習計畫 ======
-  let currentDay = getTodayCycleDay();
-
-  function renderRootPlan() {
-    const start = new Date(CYCLE_START_DATE + "T00:00:00");
-    const todayDay = getTodayCycleDay();
-    const badge = document.getElementById("plan-progress-badge");
-    if (badge) badge.textContent = `今日進度：Day ${todayDay} / 10`;
-
-    const grid = document.getElementById("root-plan-grid");
-    if (!grid) return;
-
-    grid.innerHTML = ROOTS_DATA.map(d => {
-      const targetDate = new Date(start);
-      targetDate.setDate(start.getDate() + (d.day - 1));
-      const dateStr = `${targetDate.getMonth() + 1}/${targetDate.getDate()}`;
-      const isToday = d.day === todayDay;
-      const isPast = d.day < todayDay;
-      const statusIcon = isToday ? "🔥" : (isPast ? "✅" : "⏳");
-      const activeStyle = d.day === currentDay
-        ? "border-color: var(--primary); background: var(--primary-light); font-weight:700;"
-        : "border-color: var(--border); background: #f8fafc;";
-
+    container.innerHTML = list.map(item => {
+      const statusBadge = item.streak >= 3
+        ? `<span class="badge green" style="margin:0;">已熟悉</span>`
+        : (item.wrongCount > 0
+            ? `<span class="badge red" style="margin:0;">待加強 (${item.wrongCount})</span>`
+            : `<span class="badge amber" style="margin:0;">練習中</span>`);
       return `
-        <button onclick="selectDay(${d.day})" style="
-          text-align:left; padding:6px 8px; border-radius:8px; border:1px solid;
-          cursor:pointer; color:var(--text); ${activeStyle}
-        ">
-          <div>${statusIcon} Day ${d.day} <span style="color:var(--muted); font-weight:400;">(${dateStr})</span></div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">${d.root}</div>
-        </button>
+        <div class="card">
+          <div class="word-header">
+            <div>
+              <div class="word-title">${item.word} ${statusBadge}</div>
+              <div class="word-meta">${item.ipa || ""}</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" onclick="speakText('${escapeAttr(item.word)}')">🔊 發音</button>
+              <button class="btn danger" onclick="removeVocab('${escapeAttr(item.word)}')">刪除</button>
+            </div>
+          </div>
+          <div class="word-zh">${item.zh || ""}</div>
+          ${item.example ? `
+            <div class="example-box">
+              <div>${item.example}</div>
+              ${item.exampleZh ? `<div class="example-zh">${item.exampleZh}</div>` : ""}
+              <button class="btn" style="margin-top:6px;padding:3px 8px;font-size:0.78rem;" onclick="speakText('${escapeAttr(item.example)}')">🔊 念例句</button>
+            </div>
+          ` : `
+            <div class="helper-text" style="margin-top:6px;">
+              （尚無例句，<button class="btn" style="padding:2px 8px;font-size:0.75rem;" onclick="lookupAndAddWord('${escapeAttr(item.word)}')">重新查詢補上</button>）
+            </div>
+          `}
+        </div>
       `;
     }).join("");
   }
+
+  // ====== 渲染：詞根分頁 ======
+  let currentDay = getTodayCycleDay();
 
   function renderDayPills() {
     document.getElementById("day-pills").innerHTML = ROOTS_DATA.map(d => `
@@ -1136,7 +943,6 @@
 
   function selectDay(day) {
     currentDay = day;
-    renderRootPlan();
     renderDayPills();
     renderRoots();
   }
@@ -1145,18 +951,11 @@
     if (!arr || !arr.length) return "";
     const chips = arr.map(term => `
       <span class="chip ${type}">
-        <button class="chip-speak" onclick="speakText('${escapeAttr(term)}')" title="點擊發音">
-          🔊 ${term}
-        </button>
-        <button class="chip-add" onclick="lookupAndAddWord('${escapeAttr(term)}')" title="查詢並加入生字本">+</button>
+        <button class="chip-speak" onclick="speakText('${escapeAttr(term)}')">🔊 ${term}</button>
+        <button class="chip-add" onclick="lookupAndAddWord('${escapeAttr(term)}')">+</button>
       </span>
     `).join("");
-    return `
-      <div class="rel-row">
-        <span class="rel-label">${label}</span>
-        ${chips}
-      </div>
-    `;
+    return `<div class="rel-row"><span class="rel-label">${label}</span>${chips}</div>`;
   }
 
   function renderRoots() {
@@ -1191,6 +990,273 @@
     `;
   }
 
+  // ====== 智慧混合測驗（12題：今日新詞＋同反義詞＋生字本弱點＋過往回顧） ======
+  let quizState = { inProgress: false, questions: [], index: 0, score: 0, answered: false, wrongItems: [] };
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildSmartQuiz(total = 12) {
+    const todayDay = getTodayCycleDay();
+    const todayData = ROOTS_DATA.find(d => d.day === todayDay) || ROOTS_DATA[0];
+    const allRootWords = ROOTS_DATA.flatMap(d => d.words.map(w => ({ ...w, day: d.day })));
+    const vocabList = loadVocab().filter(v => v.word && v.zh && !v.zh.includes("可手動補充"));
+
+    const pool = [];
+    const usedKeys = new Set();
+    const addQ = (item, tag, forceMode) => {
+      const key = `${item.word.toLowerCase()}-${tag}`;
+      if (usedKeys.has(key) || pool.length >= total) return;
+      usedKeys.add(key);
+      pool.push({ item, tag, mode: forceMode });
+    };
+
+    // 1. 今日新詞（全部放入）
+    for (const w of todayData.words) addQ(w, "今日新詞", "zh");
+
+    // 2. 今日同反義詞配對
+    for (const w of todayData.words) {
+      if (w.syn && w.syn.length) {
+        addQ({ ...w, targetRel: w.syn[0], relType: "同義詞" }, "同義配對", "rel");
+      }
+      if (w.ant && w.ant.length) {
+        addQ({ ...w, targetRel: w.ant[0], relType: "反義詞" }, "反義配對", "rel");
+      }
+    }
+
+    // 3. 生字本弱點字（答錯次數高、連續答對低優先）
+    const sortedVocab = [...vocabList].sort((a, b) => (b.wrongCount || 0) - (a.wrongCount || 0) || (a.streak || 0) - (b.streak || 0));
+    for (const v of sortedVocab.slice(0, 4)) addQ(v, "生字本弱點", "listen");
+
+    // 4. 其他詞根隨機補足到 12 題
+    for (const w of shuffle(allRootWords)) {
+      if (pool.length >= total) break;
+      addQ(w, "詞根回顧", w.example ? "cloze" : "zh");
+    }
+
+    const finalPool = shuffle(pool).slice(0, total);
+    const allZhPool = [...new Set([...allRootWords.map(w => w.zh), ...vocabList.map(v => v.zh)])];
+    const allWordPool = [...new Set([...allRootWords.map(w => w.word), ...Object.keys(REL_ZH_MAP)])];
+
+    return finalPool.map(({ item, tag, mode }) => {
+      if (mode === "rel" && item.targetRel) {
+        const distractors = shuffle(allWordPool.filter(w => w !== item.targetRel && w !== item.word)).slice(0, 3);
+        return {
+          tag,
+          prompt: `選出「${item.word}」(${item.zh}) 的精確${item.relType}：`,
+          speak: item.word,
+          options: shuffle([item.targetRel, ...distractors]),
+          answer: item.targetRel,
+          item: { word: item.targetRel, zh: REL_ZH_MAP[item.targetRel] || "", example: item.example, exampleZh: item.exampleZh }
+        };
+      }
+      if (mode === "cloze" && item.example && new RegExp(item.word, "i").test(item.example)) {
+        const blanked = item.example.replace(new RegExp(item.word, "ig"), "_______");
+        const distractors = shuffle(allWordPool.filter(w => w.toLowerCase() !== item.word.toLowerCase())).slice(0, 3);
+        return {
+          tag,
+          prompt: `例句填空：${blanked}`,
+          sub: item.exampleZh || "",
+          speak: item.example,
+          options: shuffle([item.word, ...distractors]),
+          answer: item.word,
+          item
+        };
+      }
+      const distractors = shuffle(allZhPool.filter(z => z !== item.zh)).slice(0, 3);
+      return {
+        tag,
+        prompt: mode === "listen" ? "請點擊下方發音，選出聽到的單字中文意思：" : `「${item.word}」的中文意思是？`,
+        speak: item.word,
+        autoSpeak: mode === "listen",
+        options: shuffle([item.zh, ...distractors]),
+        answer: item.zh,
+        item
+      };
+    });
+  }
+
+  function renderQuizStart() {
+    const todayDay = getTodayCycleDay();
+    const vocabCount = loadVocab().length;
+    document.getElementById("quiz-container").innerHTML = `
+      <div class="card" style="text-align:center; padding: 28px 18px;">
+        <div class="badge green">智慧混合測驗 · 12 題</div>
+        <h2 style="margin:8px 0; font-size:1.25rem;">Day ${todayDay} 新詞 ＋ 弱點複習</h2>
+        <p class="helper-text" style="font-size:0.88rem; margin-bottom:18px;">
+          一次抽出 12 題，自動整合今日新詞、嚴格同／反義詞、生字本弱點字（目前 ${vocabCount} 字）與詞根回顧。<br/>
+          <strong>答錯的單字會自動加入生字本並提高複習權重！</strong>
+        </p>
+        <button class="btn primary" style="padding:12px 26px; font-size:1rem;" onclick="startQuiz()">開始 12 題測驗</button>
+      </div>
+    `;
+  }
+
+  function startQuiz() {
+    quizState = { inProgress: true, questions: buildSmartQuiz(12), index: 0, score: 0, answered: false, wrongItems: [] };
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion() {
+    const { questions, index } = quizState;
+    if (index >= questions.length) return renderQuizSummary();
+    const q = questions[index];
+    const pct = Math.round((index / questions.length) * 100);
+
+    document.getElementById("quiz-container").innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span class="badge" style="margin:0;">${q.tag}</span>
+          <span style="font-size:0.82rem; color:var(--muted);">第 ${index + 1} / ${questions.length} 題</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">${q.prompt}</div>
+        ${q.sub ? `<div class="helper-text" style="margin-bottom:8px;">${q.sub}</div>` : ""}
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="btn" onclick="speakText('${escapeAttr(q.speak)}')">🔊 朗讀題目</button>
+        </div>
+        <div id="quiz-options">
+          ${q.options.map((opt, idx) => `
+            <button class="quiz-option" id="qopt-${idx}" onclick="answerQuiz(${idx})">${opt}</button>
+          `).join("")}
+        </div>
+        <div id="quiz-feedback" style="margin-top:8px;"></div>
+      </div>
+    `;
+    if (q.autoSpeak) setTimeout(() => speakText(q.speak), 150);
+  }
+
+  function answerQuiz(idx) {
+    if (quizState.answered) return;
+    quizState.answered = true;
+    const q = quizState.questions[quizState.index];
+    const chosen = q.options[idx];
+    const isCorrect = chosen === q.answer;
+
+    q.options.forEach((opt, i) => {
+      const btn = document.getElementById(`qopt-${i}`);
+      if (opt === q.answer) btn.classList.add("correct");
+      else if (i === idx && !isCorrect) btn.classList.add("wrong");
+      btn.disabled = true;
+    });
+
+    recordQuizResultToVocab(q.item, isCorrect);
+    if (isCorrect) {
+      quizState.score++;
+    } else {
+      quizState.wrongItems.push({ word: q.item.word, answer: q.answer, zh: q.item.zh || "" });
+    }
+
+    document.getElementById("quiz-feedback").innerHTML = `
+      <div class="example-box" style="border-left-color:${isCorrect ? "var(--accent)" : "var(--danger)"};">
+        <div style="font-weight:700; color:${isCorrect ? "var(--accent)" : "var(--danger)"};">
+          ${isCorrect ? "✅ 答對了！" : `❌ 答錯了，正確答案：${q.answer}（已自動加入生字本）`}
+        </div>
+      </div>
+      <button class="btn primary" style="width:100%; padding:10px;" onclick="nextQuizQuestion()">
+        ${quizState.index + 1 >= quizState.questions.length ? "查看測驗結果" : "下一題 →"}
+      </button>
+    `;
+  }
+
+  function nextQuizQuestion() {
+    quizState.index++;
+    quizState.answered = false;
+    renderQuizQuestion();
+  }
+
+  function renderQuizSummary() {
+    quizState.inProgress = false;
+    const { score, questions, wrongItems } = quizState;
+    const pct = Math.round((score / questions.length) * 100);
+    document.getElementById("quiz-container").innerHTML = `
+      <div class="card">
+        <div style="text-align:center; padding:12px 0;">
+          <div class="badge green">測驗完成</div>
+          <h2 style="margin:6px 0; font-size:1.8rem;">${score} / ${questions.length}（${pct}%）</h2>
+          <p class="helper-text">${wrongItems.length ? "以下錯題已自動收進「生字本」並標記為待加強：" : "太厲害了，全部答對！"}</p>
+        </div>
+        ${wrongItems.map(w => `
+          <div class="example-box" style="border-left-color:var(--danger); display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>${w.word}</strong> — ${w.zh || w.answer}</div>
+            <button class="btn" onclick="speakText('${escapeAttr(w.word)}')">🔊</button>
+          </div>
+        `).join("")}
+        <button class="btn primary" style="width:100%; padding:12px; margin-top:10px;" onclick="startQuiz()">再測一次 12 題</button>
+      </div>
+    `;
+  }
+
+  // ====== 每日 4 大分類國際新聞 ======
+  const NEWS_FEEDS = [
+    { category: "產業", source: "BBC Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+    { category: "最新科技", source: "BBC Technology", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { category: "運動", source: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml" },
+    { category: "國際焦點", source: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
+  ];
+
+  const FALLBACK_NEWS = [
+    { category: "產業", source: "BBC Business", title: "Global travel demand continues to rise ahead of the 2027 holiday season.", summary: "More families are booking trips early for 2027. Airlines and hotels are getting ready for many happy visitors.", zh: "越來越多家庭提前預訂 2027 年的旅行。航空公司和飯店正為大量開心出遊的旅客做好準備。" },
+    { category: "最新科技", source: "BBC Technology", title: "Airlines expand self-service check-in kiosks to shorten airport queues for families.", summary: "Airports are adding more easy machines for check-in. Families can print tickets faster and wait in shorter lines.", zh: "機場正增加更多簡單好用的自助報到機。家庭旅客可以更快印出登機證，減少排隊等待的時間。" },
+    { category: "運動", source: "BBC Sport", title: "Community pickleball programs are growing rapidly across Asia as a family-friendly sport.", summary: "Pickleball is fun and easy to learn for kids and parents. Many parks now have new courts for families to play together.", zh: "匹克球對小孩和爸媽來說都很有趣又好學。現在許多公園都新增了球場，讓全家人可以一起玩。" },
+    { category: "國際焦點", source: "BBC World", title: "Nutritionists recommend high-protein whole foods over processed snacks for growing children.", summary: "Doctors say fresh food like eggs, fruit, and vegetables helps kids grow strong. It is healthier than sweet snacks.", zh: "醫生說雞蛋、水果和蔬菜等新鮮原型食物能幫助孩子長得強壯，比甜食點心更健康。" }
+  ];
+
+  function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html || "";
+    return (tmp.textContent || tmp.innerText || "").trim();
+  }
+
+  async function renderNews() {
+    const container = document.getElementById("news-container");
+    container.innerHTML = `<div class="helper-text">正在抓取最新國際報導...</div>`;
+    const results = [];
+    for (const feed of NEWS_FEEDS) {
+      try {
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const latest = data.items?.[0];
+          if (latest?.title) {
+            const cleanTitle = latest.title.trim();
+            const cleanSummary = stripHtml(latest.description || latest.content || "").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+            const zh = await translateToZh(cleanSummary || cleanTitle);
+            results.push({ category: feed.category, source: feed.source, title: cleanTitle, summary: cleanSummary || cleanTitle, zh: zh || "（點擊單字可查詢中文）", link: latest.link || "" });
+            continue;
+          }
+        }
+      } catch {}
+      const fb = FALLBACK_NEWS.find(f => f.category === feed.category);
+      if (fb) results.push(fb);
+    }
+
+    container.innerHTML = results.map(n => `
+      <div style="padding:14px 0; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <span class="badge green" style="margin:0;">${n.category}</span>
+          <span style="font-size:0.78rem; color:var(--muted);">來源：${n.source}</span>
+        </div>
+        <div style="font-size:1rem; font-weight:700; margin-bottom:6px;">${makeClickableSentence(n.title)}</div>
+        <div class="example-box" style="margin:6px 0 8px;">
+          <div style="font-size:0.9rem;">${makeClickableSentence(n.summary)}</div>
+          <div class="example-zh">${n.zh}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="speakText('${escapeAttr(n.title)}')">🔊 朗讀標題</button>
+          <button class="btn primary" onclick="speakText('${escapeAttr(n.summary)}')">🔊 朗讀內文</button>
+          ${n.link ? `<a class="btn" href="${escapeAttr(n.link)}" target="_blank" rel="noopener" style="text-decoration:none;">閱讀原文 ↗</a>` : ""}
+        </div>
+      </div>
+    `).join("");
+  }
+
   function makeClickableSentence(sentence) {
     return sentence.split(" ").map(token => {
       const clean = token.replace(/[^a-zA-Z-]/g, "");
@@ -1199,11 +1265,65 @@
     }).join(" ");
   }
 
+  // ====== 旅遊對話＋「🎤 換我說」收音辨識 ======
+  const TRAVEL_DATA = [
+    { scene: "機場報到", lines: [{ role: "You", en: "Hi, we would like to check in for our flight. Two adults and one child.", zh: "你好，我們要辦理登機報到，兩位大人和一位小孩。" }, { role: "Staff", en: "May I see your passports and booking confirmation, please?", zh: "可以請您出示護照和訂位確認單嗎？" }, { role: "You", en: "Here you go. Could we sit together near the window?", zh: "給您。請問我們可以一起坐靠窗的位置嗎？" }] },
+    { scene: "餐廳點餐", lines: [{ role: "Staff", en: "Welcome! How many people in your party today?", zh: "歡迎光臨！請問今天幾位用餐呢？" }, { role: "You", en: "Two adults and one kid, please. Do you have a kids' menu?", zh: "兩位大人一位小孩，謝謝。請問有兒童菜單嗎？" }, { role: "You", en: "I'd like to order the kids' beef burger meal, and warm water, please.", zh: "我要點一份兒童牛肉漢堡套餐，另外請給我們溫水。" }] },
+    { scene: "飯店入住", lines: [{ role: "You", en: "Hello, we have a reservation under Hung for three nights.", zh: "你好，我們有訂房，姓洪，住三晚。" }, { role: "Staff", en: "Welcome! Breakfast is served from 6:30 to 10:00 AM on the second floor.", zh: "歡迎！早餐時間是早上 6:30 到 10:00，在二樓供應。" }, { role: "You", en: "Could we have an extra pillow and a bottle of water, please?", zh: "請問可以多給我們一顆枕頭和一瓶水嗎？" }] },
+    { scene: "海關入境", lines: [{ role: "Staff", en: "What is the purpose of your visit?", zh: "請問您這次來訪的目的是什麼？" }, { role: "You", en: "We are here for a family vacation for five days.", zh: "我們是來家族旅遊的，預計停留五天。" }, { role: "Staff", en: "Enjoy your stay!", zh: "祝您旅途愉快！" }] },
+    { scene: "咖啡廳點餐", lines: [{ role: "Staff", en: "Hi there! What can I get for you today?", zh: "你好！今天想點什麼呢？" }, { role: "You", en: "I'd like an iced latte, sugar-free, no ice please.", zh: "我要一杯冰拿鐵，無糖去冰，謝謝。" }, { role: "Staff", en: "Got it! For here or to go?", zh: "好的！請問內用還是外帶？" }] },
+    { scene: "商店退稅", lines: [{ role: "You", en: "Excuse me, do you offer tax-free shopping here?", zh: "不好意思，請問這裡有提供退稅服務嗎？" }, { role: "Staff", en: "Yes, for purchases over the minimum amount. May I see your passport?", zh: "有的，消費滿門檻即可。可以看一下您的護照嗎？" }, { role: "You", en: "Sure, here it is. Thank you!", zh: "當然，給您。謝謝！" }] }
+  ];
+
+  let currentSceneIndex = (() => {
+    const start = new Date(CYCLE_START_DATE + "T00:00:00");
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+    return ((diff >= 0 ? diff : 0) % TRAVEL_DATA.length);
+  })();
+
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let activeRecognition = null;
+
+  function calcMatchRate(target, spoken) {
+    const clean = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const tWords = clean(target);
+    const sSet = new Set(clean(spoken));
+    if (!tWords.length) return 0;
+    return Math.round((tWords.filter(w => sSet.has(w)).length / tWords.length) * 100);
+  }
+
+  function startListening(lineIndex, targetText) {
+    const resultEl = document.getElementById(`asr-result-${lineIndex}`);
+    const btnEl = document.getElementById(`asr-btn-${lineIndex}`);
+    if (!SpeechRecognitionAPI) {
+      showToast("此瀏覽器不支援語音辨識，建議使用 iOS Safari 或 Chrome");
+      if (resultEl) { resultEl.style.display = "block"; resultEl.innerHTML = `<span style="color:var(--danger);">此瀏覽器不支援麥克風辨識。</span>`; }
+      return;
+    }
+    if (activeRecognition) { activeRecognition.stop(); activeRecognition = null; }
+    const recognition = new SpeechRecognitionAPI();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    activeRecognition = recognition;
+    if (btnEl) btnEl.textContent = "⏹ 正在聽你說...";
+    if (resultEl) { resultEl.style.display = "block"; resultEl.innerHTML = `<span style="color:var(--primary);">🎤 請對著麥克風念出上面的英文句子...</span>`; }
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript || "";
+      const rate = calcMatchRate(targetText, spoken);
+      const color = rate >= 80 ? "var(--accent)" : (rate >= 50 ? "#d97706" : "var(--danger)");
+      if (resultEl) resultEl.innerHTML = `<div><strong>你說的是：</strong>${spoken}</div><div style="margin-top:4px; color:${color}; font-weight:700;">🎯 相似度：${rate}%</div>`;
+    };
+    recognition.onerror = (event) => { if (resultEl) resultEl.innerHTML = `<span style="color:var(--danger);">收音失敗（${event.error}），請確認麥克風權限。</span>`; };
+    recognition.onend = () => { if (btnEl) btnEl.textContent = "🎤 換我說"; activeRecognition = null; };
+    recognition.start();
+  }
+
   function renderTravelPills() {
     document.getElementById("travel-pills").innerHTML = TRAVEL_DATA.map((t, i) => `
-      <button class="day-pill ${i === currentSceneIndex ? "active" : ""}" onclick="selectScene(${i})">
-        ${t.scene}
-      </button>
+      <button class="day-pill ${i === currentSceneIndex ? "active" : ""}" onclick="selectScene(${i})">${t.scene}</button>
     `).join("");
   }
 
@@ -1232,18 +1352,14 @@
   // ====== 搜尋列與匯出/匯入 ======
   document.getElementById("lookup-btn").addEventListener("click", () => {
     const input = document.getElementById("lookup-input");
-    if (input.value.trim()) {
-      lookupAndAddWord(input.value);
-      input.value = "";
-    }
+    if (input.value.trim()) { lookupAndAddWord(input.value); input.value = ""; }
   });
   document.getElementById("lookup-input").addEventListener("keydown", e => {
     if (e.key === "Enter") document.getElementById("lookup-btn").click();
   });
 
   document.getElementById("export-btn").addEventListener("click", () => {
-    const data = JSON.stringify(loadVocab(), null, 2);
-    const blob = new Blob([data], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(loadVocab(), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1252,9 +1368,7 @@
     URL.revokeObjectURL(url);
   });
 
-  document.getElementById("import-btn").addEventListener("click", () => {
-    document.getElementById("import-file").click();
-  });
+  document.getElementById("import-btn").addEventListener("click", () => document.getElementById("import-file").click());
   document.getElementById("import-file").addEventListener("change", e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1262,13 +1376,8 @@
     reader.onload = ev => {
       try {
         const imported = JSON.parse(ev.target.result);
-        if (Array.isArray(imported)) {
-          saveVocab(imported);
-          showToast(`已成功匯入 ${imported.length} 個單字`);
-        }
-      } catch {
-        showToast("備份檔格式不正確");
-      }
+        if (Array.isArray(imported)) { saveVocab(imported); showToast(`已成功匯入 ${imported.length} 個單字`); }
+      } catch { showToast("備份檔格式不正確"); }
     };
     reader.readAsText(file);
   });
@@ -1276,9 +1385,9 @@
   // ====== 初始化 ======
   migrateOldVocabIfNeeded();
   backfillMissingExamples();
-  renderRootPlan();
   renderDayPills();
   renderRoots();
+  renderQuizStart();
   renderNews();
   renderTravelPills();
   renderTravel();
