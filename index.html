@@ -34,20 +34,52 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255,255,255,0.94);
+      background: rgba(255,255,255,0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px;
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      max-width: 780px;
-      margin: 0 auto;
     }
-    h1 { font-size: 1.12rem; margin: 0; font-weight: 700; color: var(--primary); }
+    h1 { font-size: 1.1rem; margin: 0; font-weight: 700; color: var(--primary); }
+    .header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .voice-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex: 1;
+      min-width: 180px;
+    }
+    .voice-select {
+      flex: 1;
+      max-width: 240px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      outline: none;
+    }
     .speed-control {
       display: flex;
       align-items: center;
@@ -60,7 +92,7 @@
       background: #fff;
       color: var(--text);
       border-radius: 8px;
-      padding: 4px 8px;
+      padding: 4px 10px;
       font-size: 0.78rem;
       cursor: pointer;
     }
@@ -271,7 +303,7 @@
 
     .toast {
       position: fixed;
-      top: 66px;
+      top: 96px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
@@ -304,13 +336,22 @@
 <body>
 
 <header>
-  <div class="header-top">
-    <h1>成人英文進階學習中心</h1>
-    <div class="speed-control">
-      <span>語速</span>
-      <button class="speed-btn" data-rate="0.75">0.75x</button>
-      <button class="speed-btn active" data-rate="1.0">1.0x</button>
-      <button class="speed-btn" data-rate="1.25">1.25x</button>
+  <div class="header-inner">
+    <div class="header-top">
+      <h1>成人英文進階學習中心</h1>
+    </div>
+    <div class="header-controls">
+      <div class="voice-control">
+        <span>聲音</span>
+        <select id="voice-select" class="voice-select">
+          <option value="">載入語音中...</option>
+        </select>
+      </div>
+      <div class="speed-control">
+        <span>語速</span>
+        <button class="speed-btn" data-rate="0.5">0.5x</button>
+        <button class="speed-btn active" data-rate="1.0">1.0x</button>
+      </div>
     </div>
   </div>
 </header>
@@ -330,7 +371,7 @@
   <!-- 2. 每日新聞 -->
   <section id="tab-news" class="section">
     <div class="card">
-      <div class="badge">2026/12/17 精選新聞</div>
+      <div class="badge" id="news-date-badge">每日精選國際新聞</div>
       <div class="helper-text">點擊句子中任一英文單字，可立即查詢並加入生字本。</div>
       <div id="news-container"></div>
     </div>
@@ -372,8 +413,14 @@
 <script>
   // ====== 基本設定 ======
   const STORAGE_KEY = "adult_english_vocab_v1";
+  const VOICE_STORAGE_KEY = "adult_english_voice_uri";
   const CYCLE_START_DATE = "2026-12-16"; // 第一天基準日
   let speechRate = 1.0;
+
+  // 顯示今日日期
+  const todayObj = new Date();
+  document.getElementById("news-date-badge").textContent =
+    `${todayObj.getFullYear()}/${String(todayObj.getMonth() + 1).padStart(2, "0")}/${String(todayObj.getDate()).padStart(2, "0")} 精選國際新聞`;
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -383,15 +430,101 @@
     window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
   }
 
+  // ====== 語音清單：只保留指定的 4 個英文聲音 ======
+  const ALLOWED_VOICES = [
+    { match: /Samantha/i, label: "Samantha (美式女聲)" },
+    { match: /Nicky/i, label: "Nicky (美式女聲)" },
+    { match: /Aaron/i, label: "Aaron (美式男聲)" },
+    { match: /Daniel/i, label: "Daniel (英式男聲)" }
+  ];
+
+  let cachedVoices = [];
+
+  function populateVoiceSelect() {
+    if (!("speechSynthesis" in window)) return;
+    const allVoices = window.speechSynthesis.getVoices();
+    if (!allVoices.length) return;
+
+    const filtered = [];
+    for (const target of ALLOWED_VOICES) {
+      const found = allVoices.find(v => v.lang.toLowerCase().startsWith("en") && target.match.test(v.name));
+      if (found) {
+        filtered.push({ voice: found, label: target.label });
+      }
+    }
+
+    cachedVoices = filtered.length
+      ? filtered.map(item => item.voice)
+      : allVoices.filter(v => v.lang === "en-US").slice(0, 1);
+
+    const select = document.getElementById("voice-select");
+    const savedUri = localStorage.getItem(VOICE_STORAGE_KEY) || "";
+
+    select.innerHTML = filtered.length
+      ? filtered.map(item => `<option value="${escapeAttr(item.voice.voiceURI)}">${item.label}</option>`).join("")
+      : cachedVoices.map(v => `<option value="${escapeAttr(v.voiceURI)}">${v.name} (${v.lang})</option>`).join("");
+
+    if (savedUri && cachedVoices.some(v => v.voiceURI === savedUri)) {
+      select.value = savedUri;
+    } else if (cachedVoices.length) {
+      select.value = cachedVoices[0].voiceURI;
+    }
+  }
+
+  document.getElementById("voice-select").addEventListener("change", (e) => {
+    localStorage.setItem(VOICE_STORAGE_KEY, e.target.value);
+    const chosen = cachedVoices.find(v => v.voiceURI === e.target.value);
+    if (chosen) showToast(`已切換聲音：${chosen.name}`);
+  });
+
+  if ("speechSynthesis" in window) {
+    populateVoiceSelect();
+    window.speechSynthesis.onvoiceschanged = populateVoiceSelect;
+  }
+
+  // 將四位數年份（如 2027）轉成英文唸法，徹底避免 iOS 誤判成中文或念錯
+  function convertYearsToSpokenEnglish(text) {
+    const ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    const teens = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    const twoDigit = (n) => {
+      if (n < 10) return ones[n];
+      if (n < 20) return teens[n - 10];
+      return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+    };
+    return String(text).replace(/\b(19|20)(\d{2})\b/g, (_, p1, p2) => {
+      const century = parseInt(p1, 10);
+      const yr = parseInt(p2, 10);
+      if (century === 20 && yr === 0) return "two thousand";
+      if (century === 20 && yr < 10) return `two thousand ${ones[yr]}`;
+      return `${twoDigit(century)} ${yr === 0 ? "hundred" : (yr < 10 ? "oh " + ones[yr] : twoDigit(yr))}`;
+    });
+  }
+
   function speakText(text) {
     if (!("speechSynthesis" in window)) {
       showToast("此瀏覽器不支援語音合成");
       return;
     }
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
+    const safeText = convertYearsToSpokenEnglish(text);
+    const utter = new SpeechSynthesisUtterance(safeText);
     utter.rate = speechRate;
+
+    if (!cachedVoices.length) populateVoiceSelect();
+    const selectedUri = document.getElementById("voice-select").value;
+    const chosenVoice =
+      cachedVoices.find(v => v.voiceURI === selectedUri) ||
+      cachedVoices.find(v => v.lang === "en-US") ||
+      cachedVoices[0];
+
+    if (chosenVoice) {
+      utter.voice = chosenVoice;
+      utter.lang = chosenVoice.lang || "en-US";
+    } else {
+      utter.lang = "en-US";
+    }
+
     window.speechSynthesis.speak(utter);
   }
 
@@ -503,23 +636,115 @@
     }
   ];
 
-  // ====== 新聞資料 ======
-  const NEWS_DATA = [
+  // ====== 每日 4 大分類國際新聞（含國小程度濃縮報導與中文翻譯） ======
+  const NEWS_FEEDS = [
+    { category: "產業", source: "BBC Business", url: "https://feeds.bbci.co.uk/news/business/rss.xml" },
+    { category: "最新科技", source: "BBC Technology", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { category: "運動", source: "BBC Sport", url: "https://feeds.bbci.co.uk/sport/rss.xml" },
+    { category: "國際焦點", source: "BBC World", url: "https://feeds.bbci.co.uk/news/world/rss.xml" }
+  ];
+
+  const FALLBACK_NEWS = [
     {
+      category: "產業",
+      source: "BBC Business",
       title: "Global travel demand continues to rise ahead of the 2027 holiday season.",
-      zh: "隨著 2027 年假期臨近，全球旅遊需求持續攀升。"
+      summary: "More families are booking trips early for 2027. Airlines and hotels are getting ready for many happy visitors.",
+      zh: "越來越多家庭提前預訂 2027 年的旅行。航空公司和飯店正為大量開心出遊的旅客做好準備。"
     },
     {
+      category: "最新科技",
+      source: "BBC Technology",
       title: "Airlines expand self-service check-in kiosks to shorten airport queues for families.",
-      zh: "航空公司擴充自助報到機，以縮短家庭旅客在機場的排隊時間。"
+      summary: "Airports are adding more easy machines for check-in. Families can print tickets faster and wait in shorter lines.",
+      zh: "機場正增加更多簡單好用的自助報到機。家庭旅客可以更快印出登機證，減少排隊等待的時間。"
     },
     {
+      category: "運動",
+      source: "BBC Sport",
+      title: "Community pickleball programs are growing rapidly across Asia as a family-friendly sport.",
+      summary: "Pickleball is fun and easy to learn for kids and parents. Many parks now have new courts for families to play together.",
+      zh: "匹克球對小孩和爸媽來說都很有趣又好學。現在許多公園都新增了球場，讓全家人可以一起玩。"
+    },
+    {
+      category: "國際焦點",
+      source: "BBC World",
       title: "Nutritionists recommend high-protein whole foods over processed snacks for growing children.",
-      zh: "營養師建議成長中的兒童優先選擇高蛋白原型食物，而非加工零食。"
+      summary: "Doctors say fresh food like eggs, fruit, and vegetables helps kids grow strong. It is healthier than sweet snacks.",
+      zh: "醫生說雞蛋、水果和蔬菜等新鮮原型食物能幫助孩子長得強壯，比甜食點心更健康。"
     }
   ];
 
-  // ====== 旅遊對話資料 ======
+  function stripHtml(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html || "";
+    return (tmp.textContent || tmp.innerText || "").trim();
+  }
+
+  async function translateToZh(text) {
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 450))}&langpair=en|zh-TW`);
+      if (res.ok) {
+        const data = await res.json();
+        return data?.responseData?.translatedText || "";
+      }
+    } catch {}
+    return "";
+  }
+
+  async function renderNews() {
+    const container = document.getElementById("news-container");
+    container.innerHTML = `<div class="helper-text">正在抓取最新國際報導...</div>`;
+
+    const results = [];
+    for (const feed of NEWS_FEEDS) {
+      try {
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+        const res = await fetch(apiUrl);
+        if (res.ok) {
+          const data = await res.json();
+          const latest = data.items && data.items[0];
+          if (latest && latest.title) {
+            const cleanTitle = latest.title.trim();
+            const cleanSummary = stripHtml(latest.description || latest.content || "").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+            const zh = await translateToZh(cleanSummary || cleanTitle);
+            results.push({
+              category: feed.category,
+              source: feed.source,
+              title: cleanTitle,
+              summary: cleanSummary || cleanTitle,
+              zh: zh || "（點擊單字可查詢中文與加入生字本）",
+              link: latest.link || ""
+            });
+            continue;
+          }
+        }
+      } catch {}
+      const fb = FALLBACK_NEWS.find(f => f.category === feed.category);
+      if (fb) results.push(fb);
+    }
+
+    container.innerHTML = results.map(n => `
+      <div style="padding:14px 0; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+          <span class="badge green" style="margin:0;">${n.category}</span>
+          <span style="font-size:0.78rem; color:var(--muted);">來源：${n.source}</span>
+        </div>
+        <div style="font-size:1rem; font-weight:700; margin-bottom:6px;">${makeClickableSentence(n.title)}</div>
+        <div class="example-box" style="margin:6px 0 8px;">
+          <div style="font-size:0.9rem;">${makeClickableSentence(n.summary)}</div>
+          <div class="example-zh">${n.zh}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="speakText('${escapeAttr(n.title)}')">🔊 朗讀標題</button>
+          <button class="btn primary" onclick="speakText('${escapeAttr(n.summary)}')">🔊 朗讀內文</button>
+          ${n.link ? `<a class="btn" href="${escapeAttr(n.link)}" target="_blank" rel="noopener" style="text-decoration:none;">閱讀原文 ↗</a>` : ""}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // ====== 旅遊對話（每天自動輪換一則） ======
   const TRAVEL_DATA = [
     {
       scene: "機場報到",
@@ -544,10 +769,80 @@
         { role: "Staff", en: "Welcome! Breakfast is served from 6:30 to 10:00 AM on the second floor.", zh: "歡迎！早餐時間是早上 6:30 到 10:00，在二樓供應。" },
         { role: "You", en: "Could we have an extra pillow and a bottle of water, please?", zh: "請問可以多給我們一顆枕頭和一瓶水嗎？" }
       ]
+    },
+    {
+      scene: "海關入境",
+      lines: [
+        { role: "Staff", en: "What is the purpose of your visit?", zh: "請問您這次來訪的目的是什麼？" },
+        { role: "You", en: "We are here for a family vacation for five days.", zh: "我們是來家族旅遊的，預計停留五天。" },
+        { role: "Staff", en: "Enjoy your stay!", zh: "祝您旅途愉快！" }
+      ]
+    },
+    {
+      scene: "咖啡廳點餐",
+      lines: [
+        { role: "Staff", en: "Hi there! What can I get for you today?", zh: "你好！今天想點什麼呢？" },
+        { role: "You", en: "I'd like an iced latte, sugar-free, no ice please.", zh: "我要一杯冰拿鐵，無糖去冰，謝謝。" },
+        { role: "Staff", en: "Got it! For here or to go?", zh: "好的！請問內用還是外帶？" }
+      ]
+    },
+    {
+      scene: "商店退稅",
+      lines: [
+        { role: "You", en: "Excuse me, do you offer tax-free shopping here?", zh: "不好意思，請問這裡有提供退稅服務嗎？" },
+        { role: "Staff", en: "Yes, for purchases over the minimum amount. May I see your passport?", zh: "有的，消費滿門檻即可。可以看一下您的護照嗎？" },
+        { role: "You", en: "Sure, here it is. Thank you!", zh: "當然，給您。謝謝！" }
+      ]
     }
   ];
 
-  // ====== 生字本管理（保留原本 key: adult_english_vocab_v1） ======
+  let currentSceneIndex = (() => {
+    const start = new Date(CYCLE_START_DATE + "T00:00:00");
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diff = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+    return ((diff >= 0 ? diff : 0) % TRAVEL_DATA.length);
+  })();
+
+  // ====== 生字本管理（完整保留 adult_english_vocab_v1 並自動合併舊版資料） ======
+  function migrateOldVocabIfNeeded() {
+    try {
+      const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const knownWords = new Set(current.map(i => (i.word || "").toLowerCase()));
+      let merged = false;
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || key === STORAGE_KEY || key === VOICE_STORAGE_KEY) continue;
+        if (/vocab|word|english|saved/i.test(key)) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(key) || "null");
+            if (Array.isArray(raw)) {
+              for (const item of raw) {
+                const w = (item.word || item.term || item.en || "").trim();
+                if (w && !knownWords.has(w.toLowerCase())) {
+                  current.push({
+                    word: w,
+                    ipa: item.ipa || item.phonetic || "",
+                    zh: item.zh || item.meaning || item.translation || "（舊版資料）",
+                    example: item.example || item.sentence || "",
+                    addedAt: item.addedAt || new Date().toISOString()
+                  });
+                  knownWords.add(w.toLowerCase());
+                  merged = true;
+                }
+              }
+            }
+          } catch {}
+        }
+      }
+
+      if (merged) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+      }
+    } catch {}
+  }
+
   function loadVocab() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -577,7 +872,6 @@
     let example = "";
     let zh = "";
 
-    // 1. 查詢英文音標與例句 (Free Dictionary API)
     try {
       const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
       if (res.ok) {
@@ -597,14 +891,7 @@
       }
     } catch {}
 
-    // 2. 查詢中文翻譯 (MyMemory API)
-    try {
-      const trRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=en|zh-TW`);
-      if (trRes.ok) {
-        const trData = await trRes.json();
-        zh = trData?.responseData?.translatedText || "";
-      }
-    } catch {}
+    zh = await translateToZh(word);
 
     const newItem = {
       word,
@@ -666,8 +953,7 @@
   let currentDay = getTodayCycleDay();
 
   function renderDayPills() {
-    const pills = document.getElementById("day-pills");
-    pills.innerHTML = ROOTS_DATA.map(d => `
+    document.getElementById("day-pills").innerHTML = ROOTS_DATA.map(d => `
       <button class="day-pill ${d.day === currentDay ? "active" : ""}" onclick="selectDay(${d.day})">
         Day ${d.day}
       </button>
@@ -700,8 +986,7 @@
 
   function renderRoots() {
     const data = ROOTS_DATA.find(d => d.day === currentDay) || ROOTS_DATA[0];
-    const container = document.getElementById("roots-container");
-    container.innerHTML = `
+    document.getElementById("roots-container").innerHTML = `
       <div class="card" style="background: var(--primary-light); border-color: #bfdbfe;">
         <div class="badge">Day ${data.day} / 10</div>
         <div style="font-size:1.1rem; font-weight:700; color:#1e3a8a;">今日詞根：${data.root}</div>
@@ -731,7 +1016,6 @@
     `;
   }
 
-  // ====== 渲染：新聞（單字可點擊查詢） ======
   function makeClickableSentence(sentence) {
     return sentence.split(" ").map(token => {
       const clean = token.replace(/[^a-zA-Z-]/g, "");
@@ -739,20 +1023,6 @@
       return `<span class="clickable-word" onclick="lookupAndAddWord('${escapeAttr(clean)}')">${token}</span>`;
     }).join(" ");
   }
-
-  function renderNews() {
-    const container = document.getElementById("news-container");
-    container.innerHTML = NEWS_DATA.map(n => `
-      <div style="padding:12px 0; border-bottom:1px solid var(--border);">
-        <div style="font-size:1rem; font-weight:600; margin-bottom:4px;">${makeClickableSentence(n.title)}</div>
-        <div style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">${n.zh}</div>
-        <button class="btn" onclick="speakText('${escapeAttr(n.title)}')">🔊 朗讀標題</button>
-      </div>
-    `).join("");
-  }
-
-  // ====== 渲染：旅遊對話 ======
-  let currentSceneIndex = 0;
 
   function renderTravelPills() {
     document.getElementById("travel-pills").innerHTML = TRAVEL_DATA.map((t, i) => `
@@ -825,6 +1095,7 @@
   });
 
   // ====== 初始化 ======
+  migrateOldVocabIfNeeded();
   renderDayPills();
   renderRoots();
   renderNews();
