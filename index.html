@@ -364,6 +364,13 @@
     <div class="helper-text">
       💡 同義詞／反義詞：點字直接發音 <code>🔊</code>，點旁邊 <code>+</code> 查詢並加入生字本。
     </div>
+    <div id="root-plan-card" class="card" style="padding: 12px 14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:0.95rem; color:var(--primary);">📅 10 天詞根複習計畫</span>
+        <span id="plan-progress-badge" class="badge" style="margin:0;">進度：Day 3 / 10</span>
+      </div>
+      <div id="root-plan-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; font-size:0.8rem;"></div>
+    </div>
     <div id="day-pills" class="day-pills"></div>
     <div id="roots-container"></div>
   </section>
@@ -804,7 +811,97 @@
     return ((diff >= 0 ? diff : 0) % TRAVEL_DATA.length);
   })();
 
-  // ====== 生字本管理（完整保留 adult_english_vocab_v1 並自動合併舊版資料） ======
+  // ====== 語音辨識：聽你講英文並比對正確度 ======
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let activeRecognition = null;
+
+  function calcMatchRate(target, spoken) {
+    const clean = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+    const tWords = clean(target);
+    const sSet = new Set(clean(spoken));
+    if (!tWords.length) return 0;
+    const hit = tWords.filter(w => sSet.has(w)).length;
+    return Math.round((hit / tWords.length) * 100);
+  }
+
+  function startListening(lineIndex, targetText) {
+    const resultEl = document.getElementById(`asr-result-${lineIndex}`);
+    const btnEl = document.getElementById(`asr-btn-${lineIndex}`);
+
+    if (!SpeechRecognitionAPI) {
+      showToast("此瀏覽器不支援語音辨識，建議使用 iOS Safari 或 Chrome");
+      if (resultEl) {
+        resultEl.style.display = "block";
+        resultEl.innerHTML = `<span style="color:var(--danger);">此瀏覽器不支援麥克風辨識。</span>`;
+      }
+      return;
+    }
+
+    if (activeRecognition) {
+      activeRecognition.stop();
+      activeRecognition = null;
+    }
+
+    const recognition = new SpeechRecognitionAPI();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    activeRecognition = recognition;
+
+    if (btnEl) btnEl.textContent = "⏹ 正在聽你說...";
+    if (resultEl) {
+      resultEl.style.display = "block";
+      resultEl.innerHTML = `<span style="color:var(--primary);">🎤 請對著麥克風念出上面的英文句子...</span>`;
+    }
+
+    recognition.onresult = (event) => {
+      const spoken = event.results[0][0].transcript || "";
+      const rate = calcMatchRate(targetText, spoken);
+      const color = rate >= 80 ? "var(--accent)" : (rate >= 50 ? "#d97706" : "var(--danger)");
+      const badge = rate >= 80 ? "很棒！" : (rate >= 50 ? "不錯，再試一次更清楚" : "可以放慢語速再試一次");
+
+      if (resultEl) {
+        resultEl.innerHTML = `
+          <div><strong>你說的是：</strong>${spoken}</div>
+          <div style="margin-top:4px; color:${color}; font-weight:700;">
+            🎯 相似度：${rate}%（${badge}）
+          </div>
+        `;
+      }
+    };
+
+    recognition.onerror = (event) => {
+      if (resultEl) {
+        resultEl.innerHTML = `<span style="color:var(--danger);">收音失敗（${event.error}），請確認已允許麥克風權限。</span>`;
+      }
+    };
+
+    recognition.onend = () => {
+      if (btnEl) btnEl.textContent = "🎤 換我說";
+      activeRecognition = null;
+    };
+
+    recognition.start();
+  }
+
+  // ====== 生字本管理（完整保留 adult_english_vocab_v1＋自動補齊例句） ======
+  function findInRootsData(targetWord) {
+    const wLower = targetWord.toLowerCase();
+    for (const dayObj of ROOTS_DATA) {
+      const found = dayObj.words.find(item => item.word.toLowerCase() === wLower);
+      if (found) {
+        return {
+          word: found.word,
+          ipa: found.ipa || "",
+          zh: found.zh || "",
+          example: found.example || "",
+          exampleZh: found.exampleZh || ""
+        };
+      }
+    }
+    return null;
+  }
+
   function migrateOldVocabIfNeeded() {
     try {
       const current = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -826,6 +923,7 @@
                     ipa: item.ipa || item.phonetic || "",
                     zh: item.zh || item.meaning || item.translation || "（舊版資料）",
                     example: item.example || item.sentence || "",
+                    exampleZh: item.exampleZh || "",
                     addedAt: item.addedAt || new Date().toISOString()
                   });
                   knownWords.add(w.toLowerCase());
@@ -841,6 +939,26 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
       }
     } catch {}
+  }
+
+  function backfillMissingExamples() {
+    const list = loadVocab();
+    let updated = false;
+    for (const item of list) {
+      if (!item.example) {
+        const preset = findInRootsData(item.word || "");
+        if (preset && preset.example) {
+          item.example = preset.example;
+          item.exampleZh = item.exampleZh || preset.exampleZh;
+          item.ipa = item.ipa || preset.ipa;
+          item.zh = item.zh || preset.zh;
+          updated = true;
+        }
+      }
+    }
+    if (updated) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
   }
 
   function loadVocab() {
@@ -861,43 +979,62 @@
     if (!word) return;
 
     const list = loadVocab();
-    if (list.some(item => item.word.toLowerCase() === word)) {
-      showToast(`「${word}」已經在生字本裡囉`);
+    const existing = list.find(item => item.word.toLowerCase() === word);
+    const localPreset = findInRootsData(word);
+
+    if (existing) {
+      if (!existing.example && localPreset && localPreset.example) {
+        existing.example = localPreset.example;
+        existing.exampleZh = localPreset.exampleZh;
+        existing.ipa = existing.ipa || localPreset.ipa;
+        existing.zh = existing.zh || localPreset.zh;
+        saveVocab(list);
+        showToast(`已為「${word}」補上例句`);
+      } else {
+        showToast(`「${word}」已經在生字本裡囉`);
+      }
       return;
     }
 
     showToast(`正在查詢「${word}」...`);
 
-    let ipa = "";
-    let example = "";
-    let zh = "";
+    let ipa = localPreset ? localPreset.ipa : "";
+    let zh = localPreset ? localPreset.zh : "";
+    let example = localPreset ? localPreset.example : "";
+    let exampleZh = localPreset ? localPreset.exampleZh : "";
 
-    try {
-      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
-      if (res.ok) {
-        const data = await res.json();
-        const entry = data[0];
-        ipa = entry.phonetic || (entry.phonetics?.find(p => p.text)?.text || "");
-        for (const m of entry.meanings || []) {
-          const defWithEx = (m.definitions || []).find(d => d.example);
-          if (defWithEx) {
-            example = defWithEx.example;
-            break;
+    if (!example || !ipa) {
+      try {
+        const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const entry = data[0];
+          if (!ipa) ipa = entry.phonetic || (entry.phonetics?.find(p => p.text)?.text || "");
+          if (!example) {
+            for (const m of entry.meanings || []) {
+              const defWithEx = (m.definitions || []).find(d => d.example);
+              if (defWithEx) {
+                example = defWithEx.example;
+                break;
+              }
+            }
+            if (!example && entry.meanings?.[0]?.definitions?.[0]?.definition) {
+              example = entry.meanings[0].definitions[0].definition;
+            }
           }
         }
-        if (!example && entry.meanings?.[0]?.definitions?.[0]?.definition) {
-          example = entry.meanings[0].definitions[0].definition;
-        }
-      }
-    } catch {}
+      } catch {}
+    }
 
-    zh = await translateToZh(word);
+    if (!zh) zh = await translateToZh(word);
+    if (example && !exampleZh) exampleZh = await translateToZh(example);
 
     const newItem = {
       word,
       ipa: ipa || "",
       zh: zh || "（可手動補充中文）",
       example: example || "",
+      exampleZh: exampleZh || "",
       addedAt: new Date().toISOString()
     };
 
@@ -938,9 +1075,14 @@
         ${item.example ? `
           <div class="example-box">
             <div>${item.example}</div>
+            ${item.exampleZh ? `<div class="example-zh">${item.exampleZh}</div>` : ""}
             <button class="btn" style="margin-top:6px;padding:3px 8px;font-size:0.78rem;" onclick="speakText('${escapeAttr(item.example)}')">🔊 念例句</button>
           </div>
-        ` : ""}
+        ` : `
+          <div class="helper-text" style="margin-top:6px;">
+            （尚無例句，<button class="btn" style="padding:2px 8px;font-size:0.75rem;" onclick="lookupAndAddWord('${escapeAttr(item.word)}')">重新查詢補上</button>）
+          </div>
+        `}
       </div>
     `).join("");
   }
@@ -949,8 +1091,40 @@
     return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   }
 
-  // ====== 渲染：詞根 10 天循環 ======
+  // ====== 渲染：詞根 10 天循環與複習計畫 ======
   let currentDay = getTodayCycleDay();
+
+  function renderRootPlan() {
+    const start = new Date(CYCLE_START_DATE + "T00:00:00");
+    const todayDay = getTodayCycleDay();
+    const badge = document.getElementById("plan-progress-badge");
+    if (badge) badge.textContent = `今日進度：Day ${todayDay} / 10`;
+
+    const grid = document.getElementById("root-plan-grid");
+    if (!grid) return;
+
+    grid.innerHTML = ROOTS_DATA.map(d => {
+      const targetDate = new Date(start);
+      targetDate.setDate(start.getDate() + (d.day - 1));
+      const dateStr = `${targetDate.getMonth() + 1}/${targetDate.getDate()}`;
+      const isToday = d.day === todayDay;
+      const isPast = d.day < todayDay;
+      const statusIcon = isToday ? "🔥" : (isPast ? "✅" : "⏳");
+      const activeStyle = d.day === currentDay
+        ? "border-color: var(--primary); background: var(--primary-light); font-weight:700;"
+        : "border-color: var(--border); background: #f8fafc;";
+
+      return `
+        <button onclick="selectDay(${d.day})" style="
+          text-align:left; padding:6px 8px; border-radius:8px; border:1px solid;
+          cursor:pointer; color:var(--text); ${activeStyle}
+        ">
+          <div>${statusIcon} Day ${d.day} <span style="color:var(--muted); font-weight:400;">(${dateStr})</span></div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">${d.root}</div>
+        </button>
+      `;
+    }).join("");
+  }
 
   function renderDayPills() {
     document.getElementById("day-pills").innerHTML = ROOTS_DATA.map(d => `
@@ -962,6 +1136,7 @@
 
   function selectDay(day) {
     currentDay = day;
+    renderRootPlan();
     renderDayPills();
     renderRoots();
   }
@@ -1040,12 +1215,16 @@
 
   function renderTravel() {
     const scene = TRAVEL_DATA[currentSceneIndex];
-    document.getElementById("travel-container").innerHTML = scene.lines.map(l => `
+    document.getElementById("travel-container").innerHTML = scene.lines.map((l, idx) => `
       <div class="card">
         <div class="badge ${l.role === "You" ? "green" : ""}">${l.role}</div>
         <div style="font-size:1rem; font-weight:600; margin:4px 0;">${makeClickableSentence(l.en)}</div>
         <div style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">${l.zh}</div>
-        <button class="btn" onclick="speakText('${escapeAttr(l.en)}')">🔊 朗讀句子</button>
+        <div class="btn-row">
+          <button class="btn" onclick="speakText('${escapeAttr(l.en)}')">🔊 朗讀句子</button>
+          <button class="btn primary" id="asr-btn-${idx}" onclick="startListening(${idx}, '${escapeAttr(l.en)}')">🎤 換我說</button>
+        </div>
+        <div id="asr-result-${idx}" class="example-box" style="display:none; margin-top:8px; border-left-color: var(--accent);"></div>
       </div>
     `).join("");
   }
@@ -1096,6 +1275,8 @@
 
   // ====== 初始化 ======
   migrateOldVocabIfNeeded();
+  backfillMissingExamples();
+  renderRootPlan();
   renderDayPills();
   renderRoots();
   renderNews();
